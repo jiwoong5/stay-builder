@@ -52,7 +52,7 @@ npm run build                                           # 전체 업체 빌드
 
 ## 분석 (GA4)
 
-`site.json`에 `"analytics": { "googleTag": "GTM-XXXX" }`를 넣으면 빌드할 때 구글 태그가 들어갑니다. ID가 없는 업체에는 들어가지 않습니다.
+`site.json`에 `"analytics": { "googleTag": "G-XXXX" }` (웹 스트림의 측정 ID)를 넣으면 빌드할 때 gtag.js가 들어갑니다. GTM- 컨테이너 ID도 받지만, 그 경우 맞춤 이벤트는 GTM 안에서 GA4 이벤트 태그를 따로 만들어야 전송됩니다. ID가 없는 업체에는 들어가지 않습니다.
 
 | 이벤트 | 시점 | 함께 보내는 값 |
 |---|---|---|
