@@ -426,7 +426,7 @@ footer a:hover{color:#fff}
 
   const openBk = () => {
     const D = BASE; if (!D.booking.endpoint) return;
-    probe(D.booking.endpoint);
+    probe(D.booking.endpoint); bkOpenTrack();
     bkLast = document.activeElement;
     if (BK.step === 3) { BK.step = 1; BK.ci = BK.co = null; BK.note = ''; }
     renderBk(); bkRoot.classList.add('on'); document.body.style.overflow = 'hidden';
@@ -437,6 +437,9 @@ footer a:hover{color:#fff}
   const bkData = () => ({site: BASE.name, checkin: BK.ci ? iso(BK.ci) : '', checkout: BK.co ? iso(BK.co) : '', nights: String(nights()), room: BK.room, adults: String(BK.ad), children: String(BK.ch), name: BK.name.trim(), phone: BK.phone.trim(), note: BK.note.trim(), lang});
   const bkUrl = () => BASE.booking.endpoint + '?' + new URLSearchParams(bkData()).toString();
   const bkValid = () => BK.name.trim() && BK.phone.replace(/\D/g,'').length >= 8;
+  // 전환 추적: 예약 문의 접수 → GA4 generate_lead (gtag가 있을 때만)
+  const bkTrack = () => { try { window.gtag && gtag('event', 'generate_lead', {currency: 'KRW', value: 0, lead_source: 'booking_form', site_id: BASE.name, nights: nights(), adults: BK.ad, children: BK.ch, room: BK.room || 'any', language: lang}); } catch (e) {} };
+  const bkOpenTrack = () => { try { window.gtag && gtag('event', 'booking_open', {site_id: BASE.name, language: lang}); } catch (e) {} };
   const sendBk = () => {
     const D = BASE, B = merge(UI[lang], D.ui || {}).bk;
     const data = bkData();
@@ -444,7 +447,7 @@ footer a:hover{color:#fff}
     if (bkDirect) {
       BK.sending = true; renderBk();
       fetch(url, {method:'POST', mode:'no-cors', body: new URLSearchParams(data)})
-        .then(() => { BK.sending = false; BK.step = 3; renderBk(); bkRoot.querySelector('.go')?.focus(); })
+        .then(() => { BK.sending = false; BK.step = 3; bkTrack(); renderBk(); bkRoot.querySelector('.go')?.focus(); })
         .catch(() => { BK.sending = false; bkDirect = false; renderBk(); const er = document.getElementById('bkErr'); if (er) er.textContent = B.need; });
       return;
     }
@@ -470,7 +473,7 @@ footer a:hover{color:#fff}
     if (ev.target.closest('#bkSend')) {
       const B = merge(UI[lang], BASE.ui || {}).bk;
       if (!bkValid()) { ev.preventDefault(); document.getElementById('bkErr').textContent = B.need; (BK.name.trim() ? document.getElementById('bkPhone') : document.getElementById('bkName')).focus(); return; }
-      setTimeout(() => { BK.step = 3; renderBk(); bkRoot.querySelector('.go')?.focus(); }, 0); return;
+      bkTrack(); setTimeout(() => { BK.step = 3; renderBk(); bkRoot.querySelector('.go')?.focus(); }, 0); return;
     }
   });
   bkRoot.addEventListener('change', ev => { if (ev.target.id === 'bkRoom') BK.room = ev.target.value; });

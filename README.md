@@ -46,5 +46,15 @@ npm run build                                           # 전체 업체 빌드
 - [x] 데모 사이트
 - [ ] 문의 API → DB 저장 → 이메일 알림, 입력 검증·스팸 방지
 - [ ] 관리자 대시보드 (문의 상태 관리, 일별·채널별 차트)
-- [ ] GA4 전환 이벤트, UTM 유입 경로 저장
+- [x] GA4 설치 (구글 태그), 예약 문의 접수 시 `generate_lead` 전환 이벤트
+- [ ] UTM 유입 경로 저장
 - [ ] 메타·OG 태그, sitemap, JSON-LD(LodgingBusiness)
+
+## 분석 (GA4)
+
+`site.json`에 `"analytics": { "googleTag": "GTM-XXXX" }`를 넣으면 빌드할 때 구글 태그가 들어갑니다. ID가 없는 업체에는 들어가지 않습니다.
+
+| 이벤트 | 시점 | 함께 보내는 값 |
+|---|---|---|
+| `booking_open` | 예약 창을 열 때 | 업체, 언어 |
+| `generate_lead` | 예약 문의 접수 성공 | 업체, 박 수, 성인·어린이 수, 객실, 언어 |

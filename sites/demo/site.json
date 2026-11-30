@@ -531,6 +531,9 @@
         },
         "links": []
       }
+    },
+    "analytics": {
+      "googleTag": "GTM-5Q5ZRGSV"
     }
   }
 }
