@@ -121,4 +121,5 @@ erDiagram
 ```
 
 관리자 계정 추가: `npm run admin-sql -- <email> "<이름>" [siteId]`가 출력한 SQL을 D1 콘솔에서 실행 (비밀번호는 로컬에서 해시로 바꿔 SQL에는 해시만 들어감).
+데모 예시 데이터: `scripts/demo-seed.sql` (최근 60일 방문·예약 창·문의·처리 기록을 DB 안에서 무작위로 생성, 가상 이름·쓰이지 않는 010-0xxx 번호).
 스키마 변경 이력: `migrations/0001_inquiries.sql` → `0002_admin.sql` (업체 테이블 추가, 문의에 외래키를 걸기 위해 테이블 재구성).

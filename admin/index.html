@@ -315,7 +315,10 @@ dl.kv dd{margin:0;word-break:break-word;white-space:pre-wrap}
   function bars(el, pts, name, unit = '') {
     const W = 520, H = 180, L = 28, B = 22, T = 8, iw = W - L - 4, ih = H - B - T;
     const max = Math.max(1, ...pts.map(p => p.y));
-    const nice = max <= 4 ? max : Math.ceil(max / 4) * 4, ticks = [0, nice / 2, nice].filter((v, i, a) => Number.isInteger(v) && a.indexOf(v) === i);
+    // 눈금은 1·2·5 × 10^n 단위로 (예: 0, 10, 20, 30)
+    const raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1))));
+    const tick = Math.max(1, [1, 2, 5, 10].find(m => m * mag >= raw) * mag), nice = Math.ceil(max / tick) * tick;
+    const ticks = Array.from({length: nice / tick + 1}, (_, i) => i * tick);
     const bw = iw / pts.length, gap = Math.min(2, bw * .25);
     const step = Math.ceil(pts.length / 7);
     let g = ticks.map(t => { const y = T + ih - t / nice * ih;
