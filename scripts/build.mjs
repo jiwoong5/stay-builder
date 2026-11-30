@@ -12,11 +12,10 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 // 구글 태그 ID: site.analytics.googleTag. GA4 설치 화면이 주는 GTM-XXXX(구글 태그) 또는 G-XXXX(측정 ID).
 const cfgGa = site => { const id = site.analytics && site.analytics.googleTag; return /^(G|GTM)-[A-Z0-9]{6,12}$/.test(id || '') ? id : ''; };
-const gaSnippet = id => id.startsWith('GTM-')
-  ? `<script async src="https://www.googletagmanager.com/gtm.js?id=${id}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>`
-  : `<script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${id}');</script>`;
+// gtag.js는 페이지가 다 뜬 뒤에 받는다: 첫 화면(LCP)과 대역폭을 다투지 않게.
+// gtag()와 dataLayer는 바로 만들어 두므로, 그 전에 생긴 이벤트(예약 창 열림 등)도 큐에 쌓였다가 전송된다.
+const gaSnippet = id => `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());${id.startsWith('GTM-') ? '' : `gtag('config','${id}');`}
+addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/${id.startsWith('GTM-') ? 'gtm.js' : 'gtag/js'}?id=${id}';document.head.appendChild(s)},1200)});</script>`;
 
 // 검색 노출(index: true) 업체: site.seo.url 기준으로 canonical · 설명 · OG · 소유 확인 메타와 robots.txt · sitemap.xml을 만든다.
 const seoOf = site => {
@@ -58,7 +57,7 @@ async function makeVariants(id, img, out) {
   const set = [];
   for (const w of WIDTHS.filter((w, i) => w <= meta.width || i === 0)) {
     const width = Math.min(w, meta.width), file = `${base}-${width}.webp`;
-    await sharp(src).resize({ width, withoutEnlargement: true }).webp({ quality: 72 }).toFile(join(out, file));
+    await sharp(src).resize({ width, withoutEnlargement: true }).webp({ quality: 58, effort: 6, smartSubsample: true }).toFile(join(out, file));
     set.push(`${file} ${width}w`);
   }
   return { meta, srcset: [...new Set(set)].join(', ') };
