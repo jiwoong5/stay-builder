@@ -1,0 +1,536 @@
+{
+  "id": "demo",
+  "index": true,
+  "site": {
+    "sampleNote": "포트폴리오용 데모 · 가상의 숙소이며, 사진은 AI로 생성했습니다.",
+    "name": "스테이 물결채",
+    "accent": "#2f5d6b",
+    "booking": {
+      "label": "예약",
+      "tel": "01000000000",
+      "telText": "010-0000-0000",
+      "hours": ""
+    },
+    "hero": {
+      "img": "img/hero.jpg",
+      "title": "파도 소리로 깨는 아침",
+      "sub": "솔숲 아래 바다를 마주한 세 채의 스테이"
+    },
+    "story": {
+      "img": "img/living.jpg",
+      "title": "바다를 들인 집",
+      "text": "동해 바위 해안 위, 소나무 사이에 세 채의 집을 지었습니다. 거실 통창을 바다 쪽으로 크게 내어, 어느 자리에 앉아도 물결이 보입니다. 흰 벽과 밝은 원목으로 꾸민 공간에서 아무것도 하지 않는 하루를 보내 보세요.",
+      "link": {
+        "text": "이용 안내 보기",
+        "href": "#info"
+      },
+      "cards": [
+        {
+          "img": "img/bath.jpg",
+          "title": "바다를 보는 욕실",
+          "link": "#map",
+          "linkText": "객실 보기"
+        },
+        {
+          "img": "img/breakfast.jpg",
+          "title": "아침 한 상",
+          "link": "#info",
+          "linkText": "이용 안내 보기"
+        }
+      ]
+    },
+    "pairs": [
+      {
+        "left": {
+          "img": "img/pool.jpg",
+          "title": "데크 위 온수풀",
+          "text": "집마다 바다 쪽 데크에 작은 온수풀이 있습니다. 쌀쌀한 저녁에도 따뜻한 물에 몸을 담그고 수평선을 바라볼 수 있습니다.",
+          "link": {
+            "text": "시설 보기",
+            "href": "#facilities"
+          }
+        },
+        "right": {
+          "img": "img/bbq.jpg",
+          "title": "노을 바비큐",
+          "text": "해 질 무렵 데크에 숯불을 피워 드립니다. 전구 불빛 아래에서 바다를 보며 저녁을 즐기세요.",
+          "link": {
+            "text": "요금 보기",
+            "href": "#info"
+          }
+        }
+      }
+    ],
+    "facts": [
+      [
+        "입실 · 퇴실",
+        "오후 3시 · 오전 11시"
+      ],
+      [
+        "주차",
+        "집마다 1대 무료"
+      ],
+      [
+        "조식",
+        "한식 아침 한 상 제공"
+      ]
+    ],
+    "rates": {
+      "head": [
+        "구분",
+        "기준",
+        "요금"
+      ],
+      "rows": [
+        [
+          "바다 방",
+          "1박 · 2인",
+          "180,000원"
+        ],
+        [
+          "솔숲 패밀리",
+          "1박 · 4인",
+          "260,000원"
+        ],
+        [
+          "다락 방",
+          "1박 · 2인",
+          "210,000원"
+        ],
+        [
+          "인원 추가",
+          "1인",
+          "30,000원"
+        ],
+        [
+          "바비큐",
+          "1회 · 4인까지",
+          "30,000원"
+        ]
+      ],
+      "note": "",
+      "check": ""
+    },
+    "facilities": [
+      "데크 온수풀",
+      "바다 전망 욕조",
+      "개별 바비큐 데크",
+      "한식 조식",
+      "무료 주차"
+    ],
+    "map": {
+      "img": "img/room-b.jpg",
+      "photo": true,
+      "title": "세 가지 방",
+      "text": "둘이 머물기 좋은 바다 방, 가족을 위한 솔숲 패밀리, 높은 천장의 다락 방이 있습니다."
+    },
+    "rooms": [
+      {
+        "img": "img/room-a.jpg",
+        "name": "바다 방",
+        "meta": "기준 2인 · 최대 3인 · 침실 1 · 욕실 1",
+        "text": "침대에 누우면 창 가득 바다가 보이는 방입니다. 둘만의 조용한 여행에 맞춰 꾸몄습니다.",
+        "price": "1박 180,000원부터"
+      },
+      {
+        "img": "img/room-b.jpg",
+        "name": "솔숲 패밀리",
+        "meta": "기준 4인 · 최대 6인 · 침실 2 · 욕실 2",
+        "text": "좌식 식탁과 넓은 거실, 침실 두 개가 있어 가족이나 친구들이 함께 머물기 좋습니다.",
+        "price": "1박 260,000원부터"
+      },
+      {
+        "img": "img/room-c.jpg",
+        "name": "다락 방",
+        "meta": "기준 2인 · 최대 4인 · 다락 침실 · 욕실 1",
+        "text": "높은 삼각 창으로 해가 지는 바다가 보이는 방입니다. 사다리로 오르는 다락에서 잠듭니다.",
+        "price": "1박 210,000원부터"
+      }
+    ],
+    "gallery": {
+      "title": "물결채의 하루",
+      "check": "",
+      "imgs": [
+        "img/sunrise.jpg",
+        "img/path.jpg",
+        "img/breakfast.jpg",
+        "img/evening.jpg",
+        "img/kitchen.jpg",
+        "img/bath.jpg",
+        "img/beach.jpg",
+        "img/bbq.jpg"
+      ]
+    },
+    "faq": [
+      [
+        "온수풀은 겨울에도 쓸 수 있나요?",
+        "네. 사계절 따뜻한 물을 채워 두며, 입실 전에 미리 데워 드립니다."
+      ],
+      [
+        "조식은 몇 시에 나오나요?",
+        "오전 8시부터 9시 30분 사이에 방으로 가져다 드립니다."
+      ],
+      [
+        "반려동물과 함께 묵을 수 있나요?",
+        "죄송하지만 반려동물 동반은 어렵습니다."
+      ]
+    ],
+    "location": {
+      "address": "가상의 숙소입니다 (실제 주소 없음)",
+      "phone": "010-0000-0000",
+      "mapUrl": "",
+      "tip": "포트폴리오용 데모 사이트라 실제 위치는 없습니다. 약도는 예시 그림입니다.",
+      "mapImg": "img/loc-map.jpg"
+    },
+    "links": [],
+    "ui": {
+      "nav": [
+        "소개",
+        "시설",
+        "이용 안내",
+        "객실",
+        "사진",
+        "자주 묻는 질문",
+        "오시는 길"
+      ],
+      "ask": "예약 문의하기",
+      "galLead": "사진으로 미리 보는 하루",
+      "draft": "포트폴리오 데모 페이지"
+    },
+    "languages": [
+      "ko",
+      "en",
+      "zh"
+    ],
+    "i18n": {
+      "en": {
+        "sampleNote": "Portfolio demo · A fictional stay; photos are AI-generated.",
+        "name": "Stay Mulgyeolchae",
+        "booking": {
+          "label": "Book",
+          "hours": ""
+        },
+        "hero": {
+          "title": "Wake to the Sound of Waves",
+          "sub": "Three houses facing the sea beneath the pines"
+        },
+        "story": {
+          "title": "A House That Lets the Sea In",
+          "text": "Three houses stand among pine trees above the rocky East Sea coast. The living rooms open onto the water through wide windows, so the waves are in view wherever you sit. Spend a day of doing nothing in rooms of white plaster and light oak.",
+          "link": {
+            "text": "See booking info"
+          },
+          "cards": [
+            {
+              "title": "A Bath with a Sea View",
+              "linkText": "View rooms"
+            },
+            {
+              "title": "Breakfast Tray",
+              "linkText": "See info"
+            }
+          ]
+        },
+        "pairs": [
+          {
+            "left": {
+              "title": "Heated Pool on the Deck",
+              "text": "Each house has a small heated pool on its sea-facing deck. Even on a cool evening you can sink into warm water and watch the horizon.",
+              "link": {
+                "text": "See facilities"
+              }
+            },
+            "right": {
+              "title": "Sunset Barbecue",
+              "text": "We light the charcoal on your deck at dusk. Enjoy dinner under string lights with the sea in front of you.",
+              "link": {
+                "text": "See rates"
+              }
+            }
+          }
+        ],
+        "facts": [
+          [
+            "Check-in · Check-out",
+            "3 PM · 11 AM"
+          ],
+          [
+            "Parking",
+            "1 car per house, free"
+          ],
+          [
+            "Breakfast",
+            "Korean breakfast tray included"
+          ]
+        ],
+        "rates": {
+          "head": [
+            "Item",
+            "Applies to",
+            "Price"
+          ],
+          "rows": [
+            [
+              "Sea Room",
+              "1 night · 2 guests",
+              "₩180,000"
+            ],
+            [
+              "Pine Family",
+              "1 night · 4 guests",
+              "₩260,000"
+            ],
+            [
+              "Loft Room",
+              "1 night · 2 guests",
+              "₩210,000"
+            ],
+            [
+              "Extra guest",
+              "Per guest",
+              "₩30,000"
+            ],
+            [
+              "Barbecue",
+              "Per use · up to 4",
+              "₩30,000"
+            ]
+          ],
+          "note": ""
+        },
+        "facilities": [
+          "Heated deck pool",
+          "Sea-view bathtub",
+          "Private barbecue deck",
+          "Korean breakfast",
+          "Free parking"
+        ],
+        "map": {
+          "title": "Three Rooms",
+          "text": "A Sea Room for two, the Pine Family suite for families, and a Loft Room with a high ceiling."
+        },
+        "rooms": [
+          {
+            "name": "Sea Room",
+            "meta": "2 guests base · up to 3 · 1 bedroom · 1 bath",
+            "text": "Lie in bed and the window is full of sea. Made for a quiet trip for two.",
+            "price": "From ₩180,000 / night"
+          },
+          {
+            "name": "Pine Family",
+            "meta": "4 guests base · up to 6 · 2 bedrooms · 2 baths",
+            "text": "A floor-seating dining table, a wide living room and two bedrooms for families or friends.",
+            "price": "From ₩260,000 / night"
+          },
+          {
+            "name": "Loft Room",
+            "meta": "2 guests base · up to 4 · loft bed · 1 bath",
+            "text": "A tall triangular window frames the sunset over the sea. Sleep in a loft reached by a ladder.",
+            "price": "From ₩210,000 / night"
+          }
+        ],
+        "gallery": {
+          "title": "A Day at Mulgyeolchae",
+          "check": ""
+        },
+        "faq": [
+          [
+            "Can I use the pool in winter?",
+            "Yes. It is kept warm all year and heated before you arrive."
+          ],
+          [
+            "When is breakfast served?",
+            "We bring it to your room between 8:00 and 9:30 AM."
+          ],
+          [
+            "Can I bring my pet?",
+            "Sorry, pets are not allowed."
+          ]
+        ],
+        "location": {
+          "address": "Fictional stay (no real address)",
+          "tip": "This is a portfolio demo, so there is no real location. The map is an illustration."
+        },
+        "ui": {
+          "nav": [
+            "About",
+            "Facilities",
+            "Info",
+            "Rooms",
+            "Photos",
+            "FAQ",
+            "Location"
+          ],
+          "ask": "Ask about booking",
+          "galLead": "A day in pictures",
+          "draft": "Portfolio demo page"
+        },
+        "links": []
+      },
+      "zh": {
+        "sampleNote": "作品集演示 · 虚构民宿，照片由AI生成。",
+        "name": "Stay 浪纹斋",
+        "booking": {
+          "label": "预订",
+          "hours": ""
+        },
+        "hero": {
+          "title": "在浪声中醒来",
+          "sub": "松林下面朝大海的三栋民宿"
+        },
+        "story": {
+          "title": "把大海请进屋",
+          "text": "三栋小屋建在东海岩岸之上的松林间。客厅向海开着大窗，无论坐在哪里都能看到海浪。在白墙与浅色原木的空间里，享受什么都不做的一天。",
+          "link": {
+            "text": "查看使用指南"
+          },
+          "cards": [
+            {
+              "title": "看海的浴室",
+              "linkText": "查看客房"
+            },
+            {
+              "title": "早餐",
+              "linkText": "查看使用指南"
+            }
+          ]
+        },
+        "pairs": [
+          {
+            "left": {
+              "title": "露台温水池",
+              "text": "每栋小屋朝海的露台上都有一个小温水池。即使是微凉的傍晚，也能泡在温水里眺望海平线。",
+              "link": {
+                "text": "查看设施"
+              }
+            },
+            "right": {
+              "title": "晚霞烧烤",
+              "text": "傍晚时分为您在露台点起炭火。在灯串下面朝大海享用晚餐。",
+              "link": {
+                "text": "查看价格"
+              }
+            }
+          }
+        ],
+        "facts": [
+          [
+            "入住 · 退房",
+            "下午3点 · 上午11点"
+          ],
+          [
+            "停车",
+            "每栋免费1辆"
+          ],
+          [
+            "早餐",
+            "提供韩式早餐"
+          ]
+        ],
+        "rates": {
+          "head": [
+            "类别",
+            "适用",
+            "价格"
+          ],
+          "rows": [
+            [
+              "海景房",
+              "1晚 · 2人",
+              "180,000韩元"
+            ],
+            [
+              "松林家庭房",
+              "1晚 · 4人",
+              "260,000韩元"
+            ],
+            [
+              "阁楼房",
+              "1晚 · 2人",
+              "210,000韩元"
+            ],
+            [
+              "加人",
+              "每人",
+              "30,000韩元"
+            ],
+            [
+              "烧烤",
+              "每次 · 最多4人",
+              "30,000韩元"
+            ]
+          ],
+          "note": ""
+        },
+        "facilities": [
+          "露台温水池",
+          "海景浴缸",
+          "独立烧烤露台",
+          "韩式早餐",
+          "免费停车"
+        ],
+        "map": {
+          "title": "三种客房",
+          "text": "适合两人的海景房、适合家庭的松林家庭房，以及挑高的阁楼房。"
+        },
+        "rooms": [
+          {
+            "name": "海景房",
+            "meta": "标准2人 · 最多3人 · 卧室1 · 浴室1",
+            "text": "躺在床上，满窗都是大海。专为两人的安静旅行而布置。",
+            "price": "每晚180,000韩元起"
+          },
+          {
+            "name": "松林家庭房",
+            "meta": "标准4人 · 最多6人 · 卧室2 · 浴室2",
+            "text": "有坐式餐桌、宽敞客厅和两间卧室，适合家人或朋友同住。",
+            "price": "每晚260,000韩元起"
+          },
+          {
+            "name": "阁楼房",
+            "meta": "标准2人 · 最多4人 · 阁楼卧室 · 浴室1",
+            "text": "高高的三角窗外是日落时的大海。沿梯子爬上阁楼入睡。",
+            "price": "每晚210,000韩元起"
+          }
+        ],
+        "gallery": {
+          "title": "浪纹斋的一天",
+          "check": ""
+        },
+        "faq": [
+          [
+            "冬天也能用温水池吗？",
+            "可以。全年保持温水，入住前会提前加热。"
+          ],
+          [
+            "早餐几点供应？",
+            "上午8点至9点30分送到房间。"
+          ],
+          [
+            "可以带宠物吗？",
+            "抱歉，不能携带宠物。"
+          ]
+        ],
+        "location": {
+          "address": "虚构民宿（无实际地址）",
+          "tip": "这是作品集演示网站，没有实际位置。地图为示意图。"
+        },
+        "ui": {
+          "nav": [
+            "介绍",
+            "设施",
+            "使用指南",
+            "客房",
+            "照片",
+            "常见问题",
+            "交通"
+          ],
+          "ask": "咨询预订",
+          "galLead": "用照片预览一天",
+          "draft": "作品集演示页面"
+        },
+        "links": []
+      }
+    }
+  }
+}

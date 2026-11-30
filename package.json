@@ -1,0 +1,10 @@
+{
+  "name": "stay-builder",
+  "private": true,
+  "type": "module",
+  "description": "숙소 홈페이지 템플릿: 업체별 설정 파일 하나로 사이트를 찍어내는 빌더",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "new-site": "node scripts/new-site.mjs"
+  }
+}

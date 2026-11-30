@@ -1,0 +1,151 @@
+{
+  "_guide": "TODO 를 모두 채우고 img/ 에 같은 이름의 사진을 넣으세요. 영어·중국어가 필요하면 languages 에 en, zh 를 넣고 i18n 을 채웁니다 (sites/demo 참고). 객실이 하나뿐이면 rooms 를 지워도 됩니다.",
+  "id": "",
+  "index": false,
+  "site": {
+    "sampleNote": "",
+    "name": "TODO",
+    "accent": "#2f5d6b",
+    "booking": {
+      "label": "예약",
+      "tel": "TODO",
+      "telText": "TODO",
+      "hours": ""
+    },
+    "hero": {
+      "img": "img/hero.jpg",
+      "title": "TODO",
+      "sub": "TODO"
+    },
+    "story": {
+      "img": "img/story.jpg",
+      "title": "TODO",
+      "text": "TODO",
+      "link": {
+        "text": "이용 안내 보기",
+        "href": "#info"
+      },
+      "cards": [
+        {
+          "img": "img/card1.jpg",
+          "title": "TODO",
+          "link": "#map",
+          "linkText": "객실 보기"
+        },
+        {
+          "img": "img/card2.jpg",
+          "title": "TODO",
+          "link": "#info",
+          "linkText": "이용 안내 보기"
+        }
+      ]
+    },
+    "pairs": [
+      {
+        "left": {
+          "img": "img/pair1.jpg",
+          "title": "TODO",
+          "text": "TODO",
+          "link": {
+            "text": "시설 보기",
+            "href": "#facilities"
+          }
+        },
+        "right": {
+          "img": "img/pair2.jpg",
+          "title": "TODO",
+          "text": "TODO",
+          "link": {
+            "text": "사진 보기",
+            "href": "#gallery"
+          }
+        }
+      }
+    ],
+    "facts": [
+      [
+        "입실 · 퇴실",
+        "TODO"
+      ],
+      [
+        "주차",
+        "TODO"
+      ]
+    ],
+    "rates": {
+      "head": [
+        "구분",
+        "기준",
+        "요금"
+      ],
+      "rows": [
+        [
+          "객실 요금",
+          "1박",
+          "문의"
+        ]
+      ],
+      "note": "",
+      "check": ""
+    },
+    "facilities": [
+      "TODO"
+    ],
+    "map": {
+      "img": "img/rooms.jpg",
+      "photo": true,
+      "title": "객실",
+      "text": "TODO"
+    },
+    "rooms": [
+      {
+        "img": "img/room1.jpg",
+        "name": "TODO",
+        "meta": "TODO",
+        "text": "TODO",
+        "price": "1박 요금 문의"
+      }
+    ],
+    "gallery": {
+      "title": "TODO",
+      "check": "",
+      "imgs": [
+        "img/g1.jpg",
+        "img/g2.jpg",
+        "img/g3.jpg",
+        "img/g4.jpg",
+        "img/g5.jpg"
+      ]
+    },
+    "faq": [
+      [
+        "TODO",
+        "TODO"
+      ]
+    ],
+    "location": {
+      "address": "TODO",
+      "phone": "TODO",
+      "mapUrl": "",
+      "tip": "",
+      "mapImg": "img/loc-map.jpg"
+    },
+    "links": [],
+    "ui": {
+      "nav": [
+        "소개",
+        "시설",
+        "이용 안내",
+        "객실",
+        "사진",
+        "자주 묻는 질문",
+        "오시는 길"
+      ],
+      "ask": "객실 문의하기",
+      "galLead": "사진으로 미리 보는 하루"
+    },
+    "languages": [
+      "ko"
+    ]
+  }
+}

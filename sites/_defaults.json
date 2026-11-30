@@ -1,0 +1,9 @@
+{
+  "_note": "모든 업체에 공통으로 들어가는 값. 업체 site.json에 같은 키가 있으면 그쪽이 우선합니다.",
+  "site": {
+    "booking": {
+      "endpoint": "https://script.google.com/macros/s/AKfycbyk34EdpyeYWmVxGPQDVyfudNfZbJSXRKm6JYwwsie0-cxm2rFXEED0NUYA0wij7wBX/exec",
+      "hours": ""
+    }
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+# 실제 업체 시안은 공개 저장소에 올리지 않습니다 (업체 사진·정보 보호).
+# 공개되는 것은 템플릿, 빌드 스크립트, 데모(sites/demo)와 새 업체용 뼈대(sites/_starter)뿐입니다.
+sites/*
+!sites/demo/
+!sites/_starter/
+!sites/_defaults.json

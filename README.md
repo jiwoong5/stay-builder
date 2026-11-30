@@ -1,0 +1,50 @@
+# stay-builder
+
+펜션·캠핑장 같은 작은 숙소의 홈페이지를 **업체별 설정 파일 하나**로 찍어내는 정적 사이트 빌더입니다.
+
+- 데모: 가상의 숙소 「스테이 물결채」 (사진은 AI 생성)
+- 한국어 · 영어 · 중국어, 모바일 반응형
+- 날짜·인원·객실을 고르는 2단계 예약 문의 창
+
+## 구조
+
+```
+template/index.html        모든 업체가 함께 쓰는 템플릿 (HTML·CSS·JS 한 파일)
+sites/_defaults.json       모든 업체 공통 값 (예약 문의 접수 주소 등)
+sites/_starter/            새 업체용 뼈대 (TODO 표시)
+sites/<업체>/site.json     업체별 설정: 이름, 강조색, 사진, 문구, 객실, 요금, FAQ, 위치, 번역
+sites/<업체>/img/          업체 사진
+scripts/build.mjs          설정 파일을 템플릿에 넣어 dist/<업체>/ 로 출력
+scripts/new-site.mjs       새 업체 폴더 생성
+```
+
+## 사용법
+
+```bash
+npm run new-site -- sunrise "선라이즈 펜션" "#7a5a3c"   # 뼈대 생성
+# sites/sunrise/site.json 의 TODO 를 채우고 img/ 에 사진을 넣은 뒤
+npm run build -- sunrise                                # dist/sunrise/ 생성
+npm run build                                           # 전체 업체 빌드
+```
+
+빌드할 때 필수 항목 누락, 없는 사진, 채우지 않은 TODO, 색상 형식을 검사해서 하나라도 있으면 그 업체는 출력하지 않습니다.
+
+```
+✗ sunrise
+  - 이미지 없음: img/hero.jpg
+  - 아직 채우지 않은 칸 24개 (TODO)
+```
+
+## 설정 파일
+
+`site.json`의 `site`가 페이지 내용 전체입니다. 영어·중국어는 `site.i18n.en`, `site.i18n.zh`에 **바뀌는 값만** 적으면 한국어 값 위에 덮어씁니다.
+`index: true`인 업체만 검색엔진에 노출되고, 나머지는 `noindex`로 빌드됩니다.
+
+## 로드맵
+
+- [x] 업체별 설정 파일 + 빌드 검증 + new-site 명령
+- [x] 데모 사이트
+- [ ] 문의 API → DB 저장 → 이메일 알림, 입력 검증·스팸 방지
+- [ ] 관리자 대시보드 (문의 상태 관리, 일별·채널별 차트)
+- [ ] GA4 전환 이벤트, UTM 유입 경로 저장
+- [ ] 메타·OG 태그, sitemap, JSON-LD(LodgingBusiness)
