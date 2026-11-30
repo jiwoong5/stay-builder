@@ -6,3 +6,4 @@ sites/*
 !sites/demo/
 !sites/_starter/
 !sites/_defaults.json
+.wrangler/

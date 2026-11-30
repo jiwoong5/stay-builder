@@ -50,6 +50,7 @@ for (const id of ids) {
     console.error(`✗ ${id}\n  - ${errors.join('\n  - ')}`);
     continue;
   }
+  if (site.booking && site.booking.api) site.booking.siteId = id; // 문의 API가 업체를 구분하는 값
   const ga = cfgGa(site);
   const head = [
     index ? seoHead(site, seo) : '<meta name="robots" content="noindex,nofollow">',

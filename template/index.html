@@ -176,6 +176,7 @@ footer a:hover{color:#fff}
 .bk .recap{display:grid;gap:4px;font-size:14px;color:var(--mute)}.bk .recap strong{color:var(--ink);font-weight:500;font-size:15px}
 .bk .hint{font-size:13px;color:var(--mute);margin:0}
 .bk .err{font-size:13px;color:#b3261e;margin:0;min-height:1.2em}
+.bk .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .bk .done{padding:56px clamp(16px,4vw,48px);text-align:center;display:grid;gap:12px;justify-items:center}
 .bk .done h3{margin:0;font:400 22px/1.3 "Noto Sans KR",sans-serif}
 .bk .done p{margin:0;color:var(--mute);max-width:440px}
@@ -196,10 +197,25 @@ footer a:hover{color:#fff}
 <script>
 {
   const BASE = JSON.parse(document.getElementById('site').textContent);
+  // 첫 유입 기록: 처음 들어온 경로(UTM·리퍼러·랜딩)를 30일간 기억했다가 예약 문의에 같이 보낸다
+  const FT_KEY = 'stay_first_touch';
+  const firstTouch = (() => {
+    try {
+      const old = JSON.parse(localStorage.getItem(FT_KEY) || 'null');
+      if (old && Date.now() - old.t < 30 * 864e5) return old;
+      const q = new URLSearchParams(location.search), ft = {t: Date.now()};
+      for (const k of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']) if (q.get(k)) ft[k] = q.get(k).slice(0, 100);
+      let ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+      if (ref && ref !== location.hostname) ft.referrer = ref;
+      ft.landing = (location.pathname + location.search).slice(0, 300);
+      localStorage.setItem(FT_KEY, JSON.stringify(ft));
+      return ft;
+    } catch (e) { return {}; }
+  })();
   const UI = {
-    ko: {name:'한국어', short:'KO', menu:'메뉴', close:'메뉴 닫기', nav:['소개','시설','이용 안내','배치도','사진','자주 묻는 질문','오시는 길'], call:'전화 예약', info:'이용 안내', infoLead:'예약 문의', fac:'시설', ask:'자리 문의하기', galLead:'손님들이 남긴 순간들', faq:'자주 묻는 질문', loc:'오시는 길', addr:'주소', book:'예약', contact:'문의', mapLink:'네이버 지도에서 보기', guide:'안내', bookContact:'예약 · 문의', draft:'영업용 시안 페이지', tel:'전화', mail:'이메일', online:'온라인', view:'전경', photo:'사진', bk:{title:'예약 문의',s1:'날짜 · 인원',s2:'예약자 정보',dates:'숙박 날짜',ci:'체크인',co:'체크아웃',nights:'숙박 일수',nfmt:'{n}박',guests:'객실 / 인원',room:'객실',any:'상관없음',ad:'성인',ch:'어린이',chNote:'만 12세 이하',next:'다음',back:'이전',name:'이름',phone:'연락처',note:'요청 사항',notePh:'도착 예정 시간, 바비큐 이용 등',send:'예약 문의 보내기',pickIn:'체크인 날짜를 고르세요',pickOut:'체크아웃 날짜를 고르세요',need:'이름과 연락처를 적어 주세요',privacy:'예약 문의에 답하기 위해 이름과 연락처를 받습니다.',doneT:'예약 문의가 접수되었습니다',doneP:'확인 후 남겨 주신 연락처로 연락드리겠습니다. 결제는 예약이 확정되면 안내해 드립니다.',ok:'확인',wd:['일','월','화','수','목','금','토'],mfmt:'{y}년 {m}월',dfmt:'{y}년 {m}월 {d}일 ({w})',sfmt:'{m}월 {d}일 ({w})',prev:'이전 달',nextM:'다음 달'}},
-    en: {name:'English', short:'EN', menu:'Menu', close:'Close menu', nav:['About','Facilities','Info & Rates','Site Map','Photos','FAQ','Getting Here'], call:'Call to book', info:'Info & Rates', infoLead:'Bookings', fac:'Facilities', ask:'Ask about a site', galLead:'Moments shared by our guests', faq:'FAQ', loc:'Getting Here', addr:'Address', book:'Booking', contact:'Contact', mapLink:'Open in Naver Map', guide:'Guide', bookContact:'Booking · Contact', draft:'Sales draft page', tel:'Phone', mail:'Email', online:'Online', view:'view', photo:'photo', bk:{title:'Booking request',s1:'Dates · Guests',s2:'Your details',dates:'Stay dates',ci:'Check-in',co:'Check-out',nights:'Nights',nfmt:'{n} night(s)',guests:'Room / Guests',room:'Room',any:'No preference',ad:'Adults',ch:'Children',chNote:'Age 12 and under',next:'Next',back:'Back',name:'Name',phone:'Phone',note:'Requests',notePh:'Arrival time, barbecue, etc.',send:'Send request',pickIn:'Choose a check-in date',pickOut:'Choose a check-out date',need:'Please enter your name and phone number',privacy:'We collect your name and phone number only to answer this request.',doneT:'Your request has been received',doneP:'We will contact you at the number you left. Payment details follow once the booking is confirmed.',ok:'OK',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mfmt:'{M} {y}',dfmt:'{w}, {M} {d}, {y}',sfmt:'{w}, {Mo} {d}',prev:'Previous month',nextM:'Next month'}},
-    zh: {name:'中文', short:'中文', menu:'菜单', close:'关闭菜单', nav:['简介','设施','使用指南','营位图','照片','常见问题','交通指南'], call:'电话预订', info:'使用指南', infoLead:'预订咨询', fac:'设施', ask:'咨询营位', galLead:'游客留下的美好瞬间', faq:'常见问题', loc:'交通指南', addr:'地址', book:'预订', contact:'咨询', mapLink:'在 Naver 地图中查看', guide:'导览', bookContact:'预订 · 咨询', draft:'营销草案页面', tel:'电话', mail:'邮箱', online:'在线', view:'全景', photo:'照片', bk:{title:'预订咨询',s1:'日期 · 人数',s2:'预订人信息',dates:'入住日期',ci:'入住',co:'退房',nights:'晚数',nfmt:'{n}晚',guests:'客房 / 人数',room:'客房',any:'不限',ad:'成人',ch:'儿童',chNote:'12岁及以下',next:'下一步',back:'上一步',name:'姓名',phone:'联系电话',note:'特别要求',notePh:'预计到达时间、烧烤等',send:'提交预订咨询',pickIn:'请选择入住日期',pickOut:'请选择退房日期',need:'请填写姓名和联系电话',privacy:'我们仅为回复本次咨询收集您的姓名和联系电话。',doneT:'已收到您的预订咨询',doneP:'确认后我们会通过您留下的联系方式与您联系。预订确认后再告知付款方式。',ok:'确定',wd:['日','一','二','三','四','五','六'],mfmt:'{y}年{m}月',dfmt:'{y}年{m}月{d}日（{w}）',sfmt:'{m}月{d}日（{w}）',prev:'上个月',nextM:'下个月'}}
+    ko: {name:'한국어', short:'KO', menu:'메뉴', close:'메뉴 닫기', nav:['소개','시설','이용 안내','배치도','사진','자주 묻는 질문','오시는 길'], call:'전화 예약', info:'이용 안내', infoLead:'예약 문의', fac:'시설', ask:'자리 문의하기', galLead:'손님들이 남긴 순간들', faq:'자주 묻는 질문', loc:'오시는 길', addr:'주소', book:'예약', contact:'문의', mapLink:'네이버 지도에서 보기', guide:'안내', bookContact:'예약 · 문의', draft:'영업용 시안 페이지', tel:'전화', mail:'이메일', online:'온라인', view:'전경', photo:'사진', bk:{title:'예약 문의',s1:'날짜 · 인원',s2:'예약자 정보',dates:'숙박 날짜',ci:'체크인',co:'체크아웃',nights:'숙박 일수',nfmt:'{n}박',guests:'객실 / 인원',room:'객실',any:'상관없음',ad:'성인',ch:'어린이',chNote:'만 12세 이하',next:'다음',back:'이전',name:'이름',phone:'연락처',note:'요청 사항',notePh:'도착 예정 시간, 바비큐 이용 등',send:'예약 문의 보내기',pickIn:'체크인 날짜를 고르세요',pickOut:'체크아웃 날짜를 고르세요',need:'이름과 연락처를 적어 주세요',fail:'접수하지 못했습니다. 잠시 후 다시 시도하거나 전화로 문의해 주세요.',slow:'문의가 너무 자주 들어왔습니다. 몇 분 뒤에 다시 시도해 주세요.',badDates:'날짜를 다시 확인해 주세요.',privacy:'예약 문의에 답하기 위해 이름과 연락처를 받습니다.',doneT:'예약 문의가 접수되었습니다',doneP:'확인 후 남겨 주신 연락처로 연락드리겠습니다. 결제는 예약이 확정되면 안내해 드립니다.',ok:'확인',wd:['일','월','화','수','목','금','토'],mfmt:'{y}년 {m}월',dfmt:'{y}년 {m}월 {d}일 ({w})',sfmt:'{m}월 {d}일 ({w})',prev:'이전 달',nextM:'다음 달'}},
+    en: {name:'English', short:'EN', menu:'Menu', close:'Close menu', nav:['About','Facilities','Info & Rates','Site Map','Photos','FAQ','Getting Here'], call:'Call to book', info:'Info & Rates', infoLead:'Bookings', fac:'Facilities', ask:'Ask about a site', galLead:'Moments shared by our guests', faq:'FAQ', loc:'Getting Here', addr:'Address', book:'Booking', contact:'Contact', mapLink:'Open in Naver Map', guide:'Guide', bookContact:'Booking · Contact', draft:'Sales draft page', tel:'Phone', mail:'Email', online:'Online', view:'view', photo:'photo', bk:{title:'Booking request',s1:'Dates · Guests',s2:'Your details',dates:'Stay dates',ci:'Check-in',co:'Check-out',nights:'Nights',nfmt:'{n} night(s)',guests:'Room / Guests',room:'Room',any:'No preference',ad:'Adults',ch:'Children',chNote:'Age 12 and under',next:'Next',back:'Back',name:'Name',phone:'Phone',note:'Requests',notePh:'Arrival time, barbecue, etc.',send:'Send request',pickIn:'Choose a check-in date',pickOut:'Choose a check-out date',need:'Please enter your name and phone number',fail:'We could not send your request. Please try again shortly or call us.',slow:'Too many requests. Please try again in a few minutes.',badDates:'Please check your dates.',privacy:'We collect your name and phone number only to answer this request.',doneT:'Your request has been received',doneP:'We will contact you at the number you left. Payment details follow once the booking is confirmed.',ok:'OK',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mfmt:'{M} {y}',dfmt:'{w}, {M} {d}, {y}',sfmt:'{w}, {Mo} {d}',prev:'Previous month',nextM:'Next month'}},
+    zh: {name:'中文', short:'中文', menu:'菜单', close:'关闭菜单', nav:['简介','设施','使用指南','营位图','照片','常见问题','交通指南'], call:'电话预订', info:'使用指南', infoLead:'预订咨询', fac:'设施', ask:'咨询营位', galLead:'游客留下的美好瞬间', faq:'常见问题', loc:'交通指南', addr:'地址', book:'预订', contact:'咨询', mapLink:'在 Naver 地图中查看', guide:'导览', bookContact:'预订 · 咨询', draft:'营销草案页面', tel:'电话', mail:'邮箱', online:'在线', view:'全景', photo:'照片', bk:{title:'预订咨询',s1:'日期 · 人数',s2:'预订人信息',dates:'入住日期',ci:'入住',co:'退房',nights:'晚数',nfmt:'{n}晚',guests:'客房 / 人数',room:'客房',any:'不限',ad:'成人',ch:'儿童',chNote:'12岁及以下',next:'下一步',back:'上一步',name:'姓名',phone:'联系电话',note:'特别要求',notePh:'预计到达时间、烧烤等',send:'提交预订咨询',pickIn:'请选择入住日期',pickOut:'请选择退房日期',need:'请填写姓名和联系电话',fail:'提交失败，请稍后重试或致电咨询。',slow:'提交过于频繁，请几分钟后再试。',badDates:'请重新确认日期。',privacy:'我们仅为回复本次咨询收集您的姓名和联系电话。',doneT:'已收到您的预订咨询',doneP:'确认后我们会通过您留下的联系方式与您联系。预订确认后再告知付款方式。',ok:'确定',wd:['日','一','二','三','四','五','六'],mfmt:'{y}年{m}月',dfmt:'{y}年{m}月{d}日（{w}）',sfmt:'{m}月{d}日（{w}）',prev:'上个月',nextM:'下个月'}}
   };
   const HTML_LANG = {ko:'ko', en:'en', zh:'zh'};
   const merge = (a, b) => {
@@ -242,7 +258,7 @@ footer a:hover{color:#fff}
     <header class="bar">
       <button id="mb" aria-expanded="false" aria-controls="nav"><i><b></b><b></b><b></b></i><span class="menu-t">${e(T.menu)}</span></button>
       <a class="name" href="#top">${e(D.name)}</a>
-      <div class="right">${langBtns}${D.booking.endpoint ? `<button class="rsv" type="button" data-bk>${e(D.booking.label)}</button>` : `<a class="rsv" href="${telHref}">${e(D.booking.label)}</a>`}</div>
+      <div class="right">${langBtns}${(D.booking.api || D.booking.endpoint) ? `<button class="rsv" type="button" data-bk>${e(D.booking.label)}</button>` : `<a class="rsv" href="${telHref}">${e(D.booking.label)}</a>`}</div>
     </header>
     <nav class="nav" id="nav" aria-label="${e(T.menu)}">
       <button class="x" id="mx" aria-label="${e(T.close)}">×</button>
@@ -413,6 +429,7 @@ footer a:hover{color:#fff}
           <div class="two"><label>${e(B.name)}<input id="bkName" autocomplete="name" maxlength="40" value="${e(BK.name)}" required></label>
           <label>${e(B.phone)}<input id="bkPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" value="${e(BK.phone)}" required></label></div>
           <label>${e(B.note)}<textarea id="bkNote" rows="4" maxlength="500" placeholder="${e(B.notePh)}">${e(BK.note)}</textarea></label>
+          <label class="hp" aria-hidden="true">Website<input id="bkWeb" tabindex="-1" autocomplete="off"></label>
           <p class="hint">${e(B.privacy)}</p><p class="err" id="bkErr" aria-live="polite"></p></div>
         <div class="side"><div class="recap"><span>${e(B.ci)}</span><strong>${e(ciTxt)}</strong><span>${e(B.co)}</span><strong>${e(coTxt)}</strong>
           <span>${e(B.guests)}</span><strong>${BK.room?e(BK.room)+' · ':''}${e(B.ad)} ${BK.ad}${BK.ch?` · ${e(B.ch)} ${BK.ch}`:''} · ${e(B.nfmt.replace('{n}', n))}</strong></div>
@@ -425,8 +442,9 @@ footer a:hover{color:#fff}
   };
 
   const openBk = () => {
-    const D = BASE; if (!D.booking.endpoint) return;
-    probe(D.booking.endpoint); bkOpenTrack();
+    const D = BASE; if (!D.booking.api && !D.booking.endpoint) return;
+    if (D.booking.api) bkDirect = true; else probe(D.booking.endpoint);
+    bkOpenTrack(); if (!BK.openedAt) BK.openedAt = Date.now();
     bkLast = document.activeElement;
     if (BK.step === 3) { BK.step = 1; BK.ci = BK.co = null; BK.note = ''; }
     renderBk(); bkRoot.classList.add('on'); document.body.style.overflow = 'hidden';
@@ -440,15 +458,30 @@ footer a:hover{color:#fff}
   // 전환 추적: 예약 문의 접수 → GA4 generate_lead (gtag가 있을 때만)
   const bkTrack = () => { try { window.gtag && gtag('event', 'generate_lead', {currency: 'KRW', value: 0, lead_source: 'booking_form', site_id: BASE.name, nights: nights(), adults: BK.ad, children: BK.ch, room: BK.room || 'any', language: lang}); } catch (e) {} };
   const bkOpenTrack = () => { try { window.gtag && gtag('event', 'booking_open', {site_id: BASE.name, language: lang}); } catch (e) {} };
+  const bkDone = () => { BK.sending = false; BK.step = 3; BK.openedAt = 0; bkTrack(); renderBk(); bkRoot.querySelector('.go')?.focus(); };
+  const bkFail = msg => { BK.sending = false; renderBk(); const er = document.getElementById('bkErr'); if (er) er.textContent = msg; };
   const sendBk = () => {
     const D = BASE, B = merge(UI[lang], D.ui || {}).bk;
     const data = bkData();
+    if (D.booking.api) {
+      // 자체 API(Pages Functions + D1): JSON으로 보내고 응답을 확인한다
+      const web = document.getElementById('bkWeb');
+      const body = {...data, siteId: D.booking.siteId || '', website: web ? web.value : '', elapsed: BK.openedAt ? Date.now() - BK.openedAt : -1, source: firstTouch};
+      BK.sending = true; renderBk();
+      fetch(D.booking.api, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body)})
+        .then(r => r.json().catch(() => ({})).then(j => {
+          if (r.ok && j.ok) return bkDone();
+          bkFail(r.status === 429 ? B.slow : (j.error === 'dates' ? B.badDates : j.error === 'phone' ? B.need : B.fail));
+        }))
+        .catch(() => bkFail(B.fail));
+      return;
+    }
     const url = D.booking.endpoint;
     if (bkDirect) {
       BK.sending = true; renderBk();
       fetch(url, {method:'POST', mode:'no-cors', body: new URLSearchParams(data)})
-        .then(() => { BK.sending = false; BK.step = 3; bkTrack(); renderBk(); bkRoot.querySelector('.go')?.focus(); })
-        .catch(() => { BK.sending = false; bkDirect = false; renderBk(); const er = document.getElementById('bkErr'); if (er) er.textContent = B.need; });
+        .then(bkDone)
+        .catch(() => { bkDirect = false; bkFail(B.need); });
       return;
     }
     BK.step = 3; renderBk(); bkRoot.querySelector('.go')?.focus();

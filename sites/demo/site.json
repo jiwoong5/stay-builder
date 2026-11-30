@@ -9,7 +9,8 @@
       "label": "예약",
       "tel": "01000000000",
       "telText": "010-0000-0000",
-      "hours": ""
+      "hours": "",
+      "api": "/api/inquiry"
     },
     "hero": {
       "img": "img/hero.jpg",

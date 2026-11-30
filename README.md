@@ -72,3 +72,29 @@ npm run build                                           # 전체 업체 빌드
 - `robots.txt`, `sitemap.xml` 자동 생성
 - `index: false`(시안 단계)면 `noindex`만 넣고 위 항목은 만들지 않습니다.
 - 데모는 구글 서치 콘솔(GA 연동으로 소유 확인)과 네이버 서치어드바이저(메타 태그)에 등록하고 사이트맵을 제출했습니다.
+
+## 예약 문의 API (Pages Functions + D1)
+
+`booking.api`(예: `"/api/inquiry"`)가 있는 업체는 예약 창이 구글 시트 대신 자체 API로 보냅니다. 없으면 기존 Apps Script(`booking.endpoint`)를 씁니다.
+
+```
+브라우저 ── POST /api/inquiry (JSON) ──▶ functions/api/inquiry.js ──▶ D1 (inquiries)
+                                              └─ (선택) 텔레그램 알림 · 구글 시트 사본
+```
+
+- **스키마**: `migrations/0001_inquiries.sql`. 상태(`new` → `contacted` → `confirmed` / `cancelled`), 예약 내용, 연락처, 첫 유입 경로(UTM·리퍼러·랜딩 주소)
+- **검증**: 날짜(오늘~400일, 1~30박), 인원, 전화번호 형식, 길이 제한, JSON만 받음, 같은 출처만 허용
+- **도배·봇 방지**: 숨은 입력칸(허니팟), 창을 연 뒤 2.5초 안에 제출하면 무시, 같은 IP 10분에 5건. IP는 저장하지 않고 `날짜 + 비밀 값`과 섞은 해시만 남김
+- **첫 유입**: 처음 들어올 때의 `utm_*`, 리퍼러, 랜딩 주소를 브라우저에 30일 보관했다가 문의와 함께 전송
+- **응답**: `201 {ok, id}` / `422 {error: dates|phone|…}` / `429 rate_limited` / `403 origin`
+
+Cloudflare 설정 (Pages 프로젝트 → 설정)
+
+| 이름 | 종류 | 용도 |
+| --- | --- | --- |
+| `DB` | D1 바인딩 | 필수. `stay-inquiries` |
+| `IP_SALT` | 비밀 | IP 해시용 |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | 비밀 | 접수 알림 (선택) |
+| `SHEET_ENDPOINT` | 텍스트 | 구글 시트 사본 (선택) |
+
+로컬 테스트: `wrangler d1 migrations apply <db> --local` 후 `wrangler pages dev dist/demo`.
