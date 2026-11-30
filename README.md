@@ -58,3 +58,17 @@ npm run build                                           # 전체 업체 빌드
 |---|---|---|
 | `booking_open` | 예약 창을 열 때 | 업체, 언어 |
 | `generate_lead` | 예약 문의 접수 성공 | 업체, 박 수, 성인·어린이 수, 객실, 언어 |
+
+## 검색 노출 (SEO)
+
+`"index": true`인 업체는 `site.seo`를 읽어 빌드합니다.
+
+```json
+"seo": { "url": "https://example.com/", "title": "...", "description": "...",
+         "googleVerification": "", "naverVerification": "" }
+```
+
+- `<head>`: 설명, canonical, Open Graph(제목·설명·대표 이미지), 구글·네이버 소유 확인 메타
+- `robots.txt`, `sitemap.xml` 자동 생성
+- `index: false`(시안 단계)면 `noindex`만 넣고 위 항목은 만들지 않습니다.
+- 데모는 구글 서치 콘솔(GA 연동으로 소유 확인)과 네이버 서치어드바이저(메타 태그)에 등록하고 사이트맵을 제출했습니다.
