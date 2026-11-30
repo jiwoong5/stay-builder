@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>예약 문의 관리</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f5f2;--surface:#fff;--line:#e6e3dc;--grid:#eeece7;
+  --text:#191919;--text2:#666;--text3:#8a8a8a;
+  --accent:#2f5d6b;--accent-ink:#fff;
+  --series-1:#257de0;
+  --st-new:#257de0;--st-new-bg:#e8f1fc;
+  --st-contacted:#a86b00;--st-contacted-bg:#fdf3dc;
+  --st-confirmed:#0b7a1e;--st-confirmed-bg:#e3f4e6;
+  --st-cancelled:#6b6b6b;--st-cancelled-bg:#efefef;
+  --danger:#b3261e;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root{
+  color-scheme:dark;
+  --bg:#121212;--surface:#1c1c1c;--line:#2e2e2e;--grid:#262626;
+  --text:#efefef;--text2:#a8a8a8;--text3:#7d7d7d;
+  --accent:#5f9bab;--accent-ink:#0e1b1f;
+  --series-1:#338ced;
+  --st-new:#6aa8f2;--st-new-bg:#1a2a3d;
+  --st-contacted:#e0a63a;--st-contacted-bg:#33280f;
+  --st-confirmed:#4cc464;--st-confirmed-bg:#15301b;
+  --st-cancelled:#a0a0a0;--st-cancelled-bg:#2a2a2a;
+  --danger:#f08a84;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.hidden{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+
+/* 로그인 */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login form{width:100%;max-width:360px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px}
+.login h1{font-size:20px;margin:0 0 4px}
+.login p{margin:0 0 20px;color:var(--text2);font-size:14px}
+label.f{display:block;font-size:13px;color:var(--text2);margin-bottom:14px}
+label.f input,label.f textarea,label.f select{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:15px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;font-size:14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.block{width:100%;padding:12px}
+.btn:disabled{opacity:.5;cursor:default}
+.err{color:var(--danger);font-size:13px;min-height:1.3em;margin:8px 0 0}
+
+/* 틀 */
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:700;margin-right:auto}
+.brand small{display:block;font-weight:400;color:var(--text3);font-size:12px}
+.bar select{padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:14px}
+nav.tabs{max-width:1120px;margin:0 auto;padding:0 16px;display:flex;gap:4px}
+nav.tabs a{padding:10px 12px;text-decoration:none;color:var(--text2);border-bottom:2px solid transparent;font-weight:500}
+nav.tabs a.on{color:var(--text);border-color:var(--accent)}
+nav.tabs .cnt{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--st-new-bg);color:var(--st-new);font-size:12px;text-align:center}
+main{max-width:1120px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h2{font-size:15px;margin:0 0 2px}
+.card .sub{color:var(--text3);font-size:12px;margin:0 0 14px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+@media (max-width:820px){.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+
+/* 숫자 카드 */
+.tile .k{color:var(--text2);font-size:13px}
+.tile .v{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.tile .d{font-size:12px;color:var(--text3);margin-top:2px}
+
+/* 퍼널 */
+.fun{display:grid;gap:10px}
+.fun .row{display:grid;grid-template-columns:92px 1fr 110px;align-items:center;gap:10px;font-size:14px}
+.fun .track{height:22px;background:var(--grid);border-radius:4px;overflow:hidden}
+.fun .fill{height:100%;background:var(--series-1);border-radius:0 4px 4px 0;min-width:2px}
+.fun .val{text-align:right;color:var(--text2)}
+.fun .val b{color:var(--text)}
+
+/* 막대 그래프 */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .tip{position:absolute;pointer-events:none;background:var(--text);color:var(--surface);font-size:12px;padding:6px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-8px}
+.axis{fill:var(--text3);font-size:11px}
+
+/* 표 */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--text3);font-size:12px;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:9px 6px;border-bottom:1px solid var(--grid);text-align:right}
+tr:last-child td{border-bottom:0}
+.empty{color:var(--text3);text-align:center;padding:24px 0;font-size:14px}
+
+/* 문의 목록 */
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px}
+.chip.on{background:var(--text);color:var(--surface);border-color:var(--text)}
+.chip .n{opacity:.7;margin-left:4px}
+.search{margin-left:auto;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:200px}
+@media (max-width:620px){.search{margin-left:0;width:100%}}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;text-align:left;width:100%}
+.item:hover{border-color:var(--text3)}
+.item .who{font-weight:600}
+.item .who span{font-weight:400;color:var(--text2);margin-left:6px}
+.item .meta{color:var(--text2);font-size:13px;grid-column:1/-1}
+.item .when{color:var(--text3);font-size:12px;text-align:right}
+.st{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st.new{color:var(--st-new);background:var(--st-new-bg)}
+.st.contacted{color:var(--st-contacted);background:var(--st-contacted-bg)}
+.st.confirmed{color:var(--st-confirmed);background:var(--st-confirmed-bg)}
+.st.cancelled{color:var(--st-cancelled);background:var(--st-cancelled-bg)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--text2)}
+.pager{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:16px;color:var(--text2);font-size:14px}
+
+/* 상세 */
+.drawer{position:fixed;inset:0;z-index:20;display:flex;justify-content:flex-end;background:rgba(0,0,0,.35)}
+.drawer .panel{width:min(520px,100%);height:100%;overflow:auto;background:var(--bg);padding:0 0 40px}
+.drawer .head{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;gap:10px}
+.drawer .head h3{margin:0;font-size:17px;margin-right:auto}
+.drawer .body{padding:16px 18px;display:grid;gap:14px}
+dl.kv{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;margin:0;font-size:14px}
+dl.kv dt{color:var(--text3)}
+dl.kv dd{margin:0;word-break:break-word;white-space:pre-wrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:9px 4px;font-size:13px}
+.seg button.on{border-color:currentColor;font-weight:700}
+.seg button.new.on{color:var(--st-new);background:var(--st-new-bg)}
+.seg button.contacted.on{color:var(--st-contacted);background:var(--st-contacted-bg)}
+.seg button.confirmed.on{color:var(--st-confirmed);background:var(--st-confirmed-bg)}
+.seg button.cancelled.on{color:var(--st-cancelled);background:var(--st-cancelled-bg)}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.log li{border-left:2px solid var(--line);padding:0 0 0 12px;font-size:14px}
+.log .t{color:var(--text3);font-size:12px}
+.log .m{white-space:pre-wrap;margin-top:2px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30}
+</style>
+</head>
+<body>
+
+<section class="login hidden" id="vLogin">
+  <form id="fLogin" novalidate>
+    <h1>예약 문의 관리</h1>
+    <p>관리자 계정으로 로그인하세요.</p>
+    <label class="f">이메일<input id="lEmail" type="email" autocomplete="username" required></label>
+    <label class="f">비밀번호<input id="lPw" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary block" id="lBtn">로그인</button>
+    <p class="err" id="lErr" aria-live="polite"></p>
+  </form>
+</section>
+
+<div id="vApp" class="hidden">
+  <header class="top">
+    <div class="bar">
+      <div class="brand">예약 문의 관리<small id="who"></small></div>
+      <select id="selSite" aria-label="업체"></select>
+      <select id="selDays" aria-label="기간">
+        <option value="7">최근 7일</option><option value="30" selected>최근 30일</option><option value="90">최근 90일</option>
+      </select>
+      <button class="btn" id="bPw">비밀번호 변경</button>
+      <button class="btn" id="bOut">로그아웃</button>
+    </div>
+    <nav class="tabs">
+      <a href="#overview" data-tab="overview">개요</a>
+      <a href="#inquiries" data-tab="inquiries">문의<span class="cnt hidden" id="newCnt"></span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="tOverview" class="grid">
+      <div class="grid g4" id="tiles"></div>
+      <div class="grid g2">
+        <div class="card"><h2>전환 퍼널</h2><p class="sub">방문한 사람 중 몇 명이 예약 창을 열고 문의까지 남겼는지</p><div class="fun" id="funnel"></div></div>
+        <div class="card"><h2>채널별 성과</h2><p class="sub">처음 들어온 경로 기준 (UTM, 없으면 리퍼러)</p><div id="channels"></div></div>
+      </div>
+      <div class="grid g2">
+        <div class="card"><h2>일별 방문</h2><p class="sub" id="visitSub"></p><div class="chart" id="cVisits"></div></div>
+        <div class="card"><h2>일별 문의</h2><p class="sub" id="inqSub"></p><div class="chart" id="cInq"></div></div>
+      </div>
+    </section>
+
+    <section id="tInquiries" class="hidden">
+      <div class="tools">
+        <div class="chips" id="stChips"></div>
+        <input class="search" id="q" type="search" placeholder="이름·전화번호 검색" aria-label="검색">
+      </div>
+      <div class="list" id="list"></div>
+      <div class="pager" id="pager"></div>
+    </section>
+  </main>
+</div>
+
+<div class="drawer hidden" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="panel">
+    <div class="head"><h3 id="dTitle">문의</h3><button class="btn" data-close>닫기</button></div>
+    <div class="body" id="dBody"></div>
+  </div>
+</div>
+
+<div class="drawer hidden" id="pwBox" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+  <div class="panel"><div class="head"><h3 id="pwTitle">비밀번호 변경</h3><button class="btn" data-close>닫기</button></div>
+    <form class="body" id="fPw" novalidate>
+      <label class="f">현재 비밀번호<input id="pwCur" type="password" autocomplete="current-password"></label>
+      <label class="f">새 비밀번호 (10자 이상)<input id="pwNew" type="password" autocomplete="new-password" minlength="10"></label>
+      <button class="btn primary block">변경</button>
+      <p class="err" id="pwErr" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+  const API = '/api/admin';
+  const ST = {new: '새 문의', contacted: '연락함', confirmed: '확정', cancelled: '취소'};
+  const CH = {instagram: '인스타그램', naver: '네이버', google: '구글', kakao: '카카오', facebook: '페이스북', sms: '문자', direct: '직접 방문'};
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = n => Number(n || 0).toLocaleString('ko-KR');
+  const pct = (a, b) => b ? (a / b * 100).toFixed(a / b < 0.1 ? 1 : 0) + '%' : '–';
+  const chName = c => CH[c] || c;
+  const kst = iso => new Date(new Date(iso).getTime() + 9 * 3600e3);
+  const when = iso => { const d = kst(iso), now = kst(new Date().toISOString());
+    const hm = d.toISOString().slice(11, 16), md = `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+    return d.toISOString().slice(0, 10) === now.toISOString().slice(0, 10) ? `오늘 ${hm}` : `${md} ${hm}`; };
+  const dshort = s => { const [, m, d] = s.split('-'); return `${+m}/${+d}`; };
+  const toast = msg => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); };
+
+  async function api(path, opt = {}) {
+    const r = await fetch(API + path, {credentials: 'same-origin', ...opt,
+      headers: opt.body ? {'content-type': 'application/json'} : {}, body: opt.body ? JSON.stringify(opt.body) : undefined});
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 && path !== '/login' && path !== '/password') { showLogin(); throw new Error('login'); }
+    if (!r.ok) { const e = new Error(j.error || 'error'); e.status = r.status; throw e; }
+    return j;
+  }
+
+  const S = {site: '', days: 30, status: '', q: '', page: 1, me: null};
+
+  // ── 로그인 ──
+  function showLogin() { $('vApp').classList.add('hidden'); $('vLogin').classList.remove('hidden'); $('lEmail').focus(); }
+  $('fLogin').addEventListener('submit', async ev => {
+    ev.preventDefault(); $('lErr').textContent = ''; $('lBtn').disabled = true;
+    try { await api('/login', {method: 'POST', body: {email: $('lEmail').value, password: $('lPw').value}}); $('lPw').value = ''; await boot(); }
+    catch (e) { $('lErr').textContent = e.status === 429 ? '로그인 시도가 너무 많습니다. 15분 뒤에 다시 시도하세요.' : '이메일 또는 비밀번호가 맞지 않습니다.'; }
+    finally { $('lBtn').disabled = false; }
+  });
+  $('bOut').onclick = async () => { await api('/logout', {method: 'POST'}).catch(() => {}); showLogin(); };
+
+  async function boot() {
+    const me = await api('/me'); S.me = me;
+    $('who').textContent = me.admin.name + (me.admin.siteId ? '' : ' · 전체 관리자');
+    const sel = $('selSite');
+    sel.innerHTML = (me.admin.siteId ? '' : '<option value="">전체 업체</option>') + me.sites.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+    sel.classList.toggle('hidden', me.sites.length < 2 && !!me.admin.siteId);
+    S.site = sel.value;
+    $('vLogin').classList.add('hidden'); $('vApp').classList.remove('hidden');
+    route();
+  }
+  $('selSite').onchange = e => { S.site = e.target.value; S.page = 1; route(); };
+  $('selDays').onchange = e => { S.days = +e.target.value; route(); };
+
+  // ── 화면 전환 (#overview, #inquiries, #inquiries/12) ──
+  function route() {
+    const [tab, id] = (location.hash.slice(1) || 'overview').split('/');
+    const t = tab === 'inquiries' ? 'inquiries' : 'overview';
+    document.querySelectorAll('nav.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === t));
+    $('tOverview').classList.toggle('hidden', t !== 'overview');
+    $('tInquiries').classList.toggle('hidden', t !== 'inquiries');
+    loadList(t === 'inquiries');
+    if (t === 'overview') loadStats();
+    if (id) openDetail(+id); else closeDrawer($('drawer'), false);
+  }
+  addEventListener('hashchange', () => { if (S.me) route(); });
+
+  // ── 개요 ──
+  async function loadStats() {
+    const q = new URLSearchParams({days: S.days}); if (S.site) q.set('site', S.site);
+    const s = await api('/stats?' + q);
+    const f = s.funnel, diff = f.inquiries - s.prevInquiries;
+    $('tiles').innerHTML = [
+      ['방문', fmt(f.visits), `예약 창 열림 ${fmt(f.opens)}회`],
+      ['예약 문의', fmt(f.inquiries), s.prevInquiries || f.inquiries ? `이전 ${S.days}일보다 ${diff >= 0 ? '+' : ''}${fmt(diff)}건` : '이전 기간 문의 없음'],
+      ['방문 → 문의 전환율', pct(f.inquiries, f.visits), `예약 창을 연 사람 중 ${pct(f.inquiries, f.opens)}가 문의`],
+      ['예약 확정', fmt(f.confirmed), `문의 중 ${pct(f.confirmed, f.inquiries)}`],
+    ].map(([k, v, d]) => `<div class="card tile"><div class="k">${k}</div><div class="v num">${v}</div><div class="d">${d}</div></div>`).join('');
+
+    const steps = [['방문', f.visits], ['예약 창 열림', f.opens], ['문의 제출', f.inquiries], ['예약 확정', f.confirmed]];
+    const top = Math.max(f.visits, 1);
+    $('funnel').innerHTML = steps.map(([k, v], i) => `<div class="row"><span>${k}</span>
+      <div class="track" role="img" aria-label="${k} ${fmt(v)}"><div class="fill" style="width:${Math.max(v / top * 100, v ? 1 : 0)}%"></div></div>
+      <span class="val num"><b>${fmt(v)}</b>${i ? ` · ${pct(v, steps[i - 1][1])}` : ''}</span></div>`).join('');
+
+    $('channels').innerHTML = s.channels.length ? `<table><thead><tr><th>채널</th><th>방문</th><th>문의</th><th>전환율</th><th>확정</th></tr></thead><tbody>${
+      s.channels.map(c => `<tr><td>${esc(chName(c.channel))}</td><td class="num">${fmt(c.visits)}</td><td class="num">${fmt(c.inquiries)}</td><td class="num">${pct(c.inquiries, c.visits)}</td><td class="num">${fmt(c.confirmed)}</td></tr>`).join('')
+    }</tbody></table>` : '<p class="empty">아직 데이터가 없습니다</p>';
+
+    $('visitSub').textContent = `${dshort(s.from)} ~ ${dshort(s.to)} · 합계 ${fmt(f.visits)}`;
+    $('inqSub').textContent = `${dshort(s.from)} ~ ${dshort(s.to)} · 합계 ${fmt(f.inquiries)}건`;
+    bars($('cVisits'), s.daily.map(d => ({x: d.day, y: d.visits})), '방문');
+    bars($('cInq'), s.daily.map(d => ({x: d.day, y: d.inquiries})), '문의', '건');
+  }
+
+  // 단일 계열 막대 그래프 (축 하나, 호버 툴팁, 표 대체 텍스트)
+  function bars(el, pts, name, unit = '') {
+    const W = 520, H = 180, L = 28, B = 22, T = 8, iw = W - L - 4, ih = H - B - T;
+    const max = Math.max(1, ...pts.map(p => p.y));
+    const nice = max <= 4 ? max : Math.ceil(max / 4) * 4, ticks = [0, nice / 2, nice].filter((v, i, a) => Number.isInteger(v) && a.indexOf(v) === i);
+    const bw = iw / pts.length, gap = Math.min(2, bw * .25);
+    const step = Math.ceil(pts.length / 7);
+    let g = ticks.map(t => { const y = T + ih - t / nice * ih;
+      return `<line x1="${L}" x2="${W - 4}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text class="axis" x="${L - 6}" y="${y + 4}" text-anchor="end">${t}</text>`; }).join('');
+    pts.forEach((p, i) => {
+      const h = p.y / nice * ih, x = L + i * bw + gap / 2, w = Math.max(bw - gap, 1), y = T + ih - h;
+      const r = Math.min(4, w / 2, h);
+      if (p.y) g += `<path d="M${x},${T + ih}V${y + r}q0,-${r} ${r},-${r}h${w - 2 * r}q${r},0 ${r},${r}V${T + ih}Z" fill="var(--series-1)"/>`;
+      g += `<rect x="${L + i * bw}" y="${T}" width="${bw}" height="${ih}" fill="transparent" data-i="${i}"/>`;
+      if (i % step === 0 || i === pts.length - 1) g += `<text class="axis" x="${L + i * bw + bw / 2}" y="${H - 4}" text-anchor="middle">${dshort(p.x)}</text>`;
+    });
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${name} 일별 막대 그래프">${g}</svg><div class="tip hidden"></div>`;
+    const svg = el.querySelector('svg'), tip = el.querySelector('.tip');
+    svg.addEventListener('pointermove', e => {
+      const i = e.target.dataset && e.target.dataset.i; if (i === undefined) { tip.classList.add('hidden'); return; }
+      const p = pts[i], box = svg.getBoundingClientRect(), sx = box.width / W;
+      tip.textContent = `${dshort(p.x)} · ${name} ${fmt(p.y)}${unit}`;
+      tip.style.left = (L + i * bw + bw / 2) * sx + 'px'; tip.style.top = (T + ih - p.y / nice * ih) * sx + 'px';
+      tip.classList.remove('hidden');
+    });
+    svg.addEventListener('pointerleave', () => tip.classList.add('hidden'));
+  }
+
+  // ── 문의 목록 ──
+  let qTimer;
+  $('q').addEventListener('input', e => { clearTimeout(qTimer); qTimer = setTimeout(() => { S.q = e.target.value.trim(); S.page = 1; loadList(true); }, 250); });
+  async function loadList(render) {
+    const q = new URLSearchParams({page: S.page, size: 20}); if (S.site) q.set('site', S.site);
+    if (S.status) q.set('status', S.status); if (S.q) q.set('q', S.q);
+    const r = await api('/inquiries?' + q);
+    const nc = $('newCnt'); nc.textContent = r.byStatus.new; nc.classList.toggle('hidden', !r.byStatus.new);
+    if (!render) return;
+    const all = Object.values(r.byStatus).reduce((a, b) => a + b, 0);
+    $('stChips').innerHTML = [['', '전체', all], ...Object.entries(ST).map(([k, v]) => [k, v, r.byStatus[k]])]
+      .map(([k, v, n]) => `<button class="chip ${S.status === k ? 'on' : ''}" data-st="${k}">${v}<span class="n num">${fmt(n)}</span></button>`).join('');
+    $('list').innerHTML = r.items.length ? r.items.map(it => `<button class="item" data-id="${it.id}">
+        <div class="who">${esc(it.name)}<span class="num">${esc(it.phone)}</span></div>
+        <div class="when"><span class="st ${it.status}">${ST[it.status]}</span></div>
+        <div class="meta num">${dshort(it.checkin)} → ${dshort(it.checkout)} · ${it.nights}박 · ${esc(it.room || '객실 무관')} · 성인 ${it.adults}${it.children ? ' · 어린이 ' + it.children : ''}</div>
+        <div class="meta"><span class="tag">${esc(chName(it.channel))}</span> ${S.me.admin.siteId ? '' : `<span class="tag">${esc(it.site_name)}</span>`} ${it.memos ? `<span class="tag">메모 ${it.memos}</span>` : ''} <span style="float:right;color:var(--text3);font-size:12px">${when(it.created_at)}</span></div>
+      </button>`).join('') : `<p class="empty card">${S.q || S.status ? '조건에 맞는 문의가 없습니다' : '아직 들어온 문의가 없습니다'}</p>`;
+    const pages = Math.max(1, Math.ceil(r.total / r.size));
+    $('pager').innerHTML = pages > 1 ? `<button class="btn" data-pg="-1" ${S.page <= 1 ? 'disabled' : ''}>이전</button><span class="num">${S.page} / ${pages}</span><button class="btn" data-pg="1" ${S.page >= pages ? 'disabled' : ''}>다음</button>` : '';
+  }
+  $('stChips').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; S.status = b.dataset.st; S.page = 1; loadList(true); });
+  $('pager').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (!b) return; S.page += +b.dataset.pg; loadList(true); scrollTo(0, 0); });
+  $('list').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) location.hash = 'inquiries/' + b.dataset.id; });
+
+  // ── 문의 상세 ──
+  let lastFocus = null;
+  async function openDetail(id) {
+    let r; try { r = await api('/inquiries/' + id); } catch (e) { if (e.message !== 'login') toast('문의를 찾을 수 없습니다'); return; }
+    lastFocus = lastFocus || document.activeElement;
+    renderDetail(r); $('drawer').classList.remove('hidden'); $('drawer').querySelector('[data-close]').focus();
+  }
+  function renderDetail({item: it, logs}) {
+    $('dTitle').textContent = `#${it.id} ${it.name}`;
+    const tel = it.phone.replace(/[^\d+]/g, '');
+    const src = [it.utm_source, it.utm_medium, it.utm_campaign].filter(Boolean).join(' / ');
+    $('dBody').innerHTML = `
+      <div class="acts"><a class="btn primary" href="tel:${esc(tel)}">전화하기</a><a class="btn" href="sms:${esc(tel)}">문자 보내기</a></div>
+      <div class="card"><h2>처리 상태</h2><p class="sub">바꾸면 아래 기록에 남습니다</p>
+        <div class="seg" id="seg">${Object.entries(ST).map(([k, v]) => `<button class="${k} ${it.status === k ? 'on' : ''}" data-set="${k}" aria-pressed="${it.status === k}">${v}</button>`).join('')}</div></div>
+      <div class="card"><dl class="kv">
+        <dt>체크인</dt><dd class="num">${esc(it.checkin)}</dd><dt>체크아웃</dt><dd class="num">${esc(it.checkout)} (${it.nights}박)</dd>
+        <dt>객실</dt><dd>${esc(it.room || '무관')}</dd><dt>인원</dt><dd>성인 ${it.adults}${it.children ? ' · 어린이 ' + it.children : ''}</dd>
+        <dt>연락처</dt><dd class="num">${esc(it.phone)}</dd><dt>요청 사항</dt><dd>${esc(it.note || '–')}</dd>
+        <dt>언어</dt><dd>${{ko: '한국어', en: '영어', zh: '중국어'}[it.lang] || esc(it.lang)}</dd>
+        <dt>유입 채널</dt><dd>${esc(chName(it.channel))}${src ? ` <span class="tag">${esc(src)}</span>` : ''}</dd>
+        ${it.landing ? `<dt>처음 들어온 주소</dt><dd>${esc(it.landing)}</dd>` : ''}
+        <dt>접수</dt><dd class="num">${when(it.created_at)}</dd>${S.me.admin.siteId ? '' : `<dt>업체</dt><dd>${esc(it.site_name)}</dd>`}
+      </dl></div>
+      <div class="card"><h2>메모</h2><p class="sub">통화 내용이나 다음 할 일을 남겨 두세요</p>
+        <form id="fMemo"><label class="f" style="margin:0"><textarea id="memo" rows="3" maxlength="1000" placeholder="예: 내일 오전에 다시 통화하기로 함"></textarea></label>
+        <div style="margin-top:8px;text-align:right"><button class="btn primary">메모 저장</button></div></form></div>
+      <div class="card"><h2>처리 기록</h2>
+        <ul class="log">${logs.length ? logs.slice().reverse().map(l => `<li><div class="t">${when(l.created_at)} · ${esc(l.admin_name || '알 수 없음')}</div>
+          ${l.to_status ? `<div><span class="st ${l.from_status}">${ST[l.from_status]}</span> → <span class="st ${l.to_status}">${ST[l.to_status]}</span></div>` : ''}
+          ${l.memo ? `<div class="m">${esc(l.memo)}</div>` : ''}</li>`).join('') : '<li class="t">아직 기록이 없습니다</li>'}
+          <li><div class="t">${when(it.created_at)}</div><div>문의 접수</div></li></ul></div>`;
+    $('seg').onclick = async e => { const b = e.target.closest('[data-set]'); if (!b || b.classList.contains('on')) return;
+      try { renderDetail(await api('/inquiries/' + it.id, {method: 'PATCH', body: {status: b.dataset.set}})); toast(`'${ST[b.dataset.set]}'(으)로 바꿨습니다`); loadList(!$('tInquiries').classList.contains('hidden')); }
+      catch (err) { if (err.message !== 'login') toast('저장하지 못했습니다'); } };
+    $('fMemo').onsubmit = async e => { e.preventDefault(); const m = $('memo').value.trim(); if (!m) return;
+      try { renderDetail(await api('/inquiries/' + it.id, {method: 'PATCH', body: {memo: m}})); toast('메모를 저장했습니다'); }
+      catch (err) { if (err.message !== 'login') toast('저장하지 못했습니다'); } };
+  }
+
+  // ── 창 닫기 ──
+  function closeDrawer(d, nav = true) {
+    if (d.classList.contains('hidden')) return;
+    d.classList.add('hidden');
+    if (d.id === 'drawer' && nav && location.hash.includes('/')) history.replaceState(null, '', '#inquiries') || route();
+    if (lastFocus) { lastFocus.focus?.(); lastFocus = null; }
+  }
+  document.querySelectorAll('.drawer').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) closeDrawer(d); }));
+  addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.drawer:not(.hidden)').forEach(d => closeDrawer(d)); });
+
+  // ── 비밀번호 변경 ──
+  $('bPw').onclick = () => { lastFocus = $('bPw'); $('pwErr').textContent = ''; $('pwBox').classList.remove('hidden'); $('pwCur').focus(); };
+  $('fPw').addEventListener('submit', async e => {
+    e.preventDefault(); $('pwErr').textContent = '';
+    if ($('pwNew').value.length < 10) { $('pwErr').textContent = '새 비밀번호는 10자 이상이어야 합니다.'; return; }
+    try { await api('/password', {method: 'POST', body: {current: $('pwCur').value, next: $('pwNew').value}});
+      $('pwCur').value = $('pwNew').value = ''; closeDrawer($('pwBox')); toast('비밀번호를 바꿨습니다. 다른 기기는 로그아웃됩니다.'); }
+    catch (err) { $('pwErr').textContent = err.status === 401 ? '현재 비밀번호가 맞지 않습니다.' : '바꾸지 못했습니다.'; }
+  });
+
+  boot().catch(e => { if (e.message !== 'login') showLogin(); });
+})();
+</script>
+</body>
+</html>

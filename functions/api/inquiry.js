@@ -4,18 +4,13 @@
 //   DB                  D1 데이터베이스 (필수)
 //   IP_SALT             IP 해시용 비밀 값 (권장)
 //   ALLOWED_ORIGINS     다른 도메인에서 받을 때만: "https://a.com,https://b.com"
-//   TELEGRAM_BOT_TOKEN  + TELEGRAM_CHAT_ID → 접수 즉시 텔레그램 알림 (선택)
+//   TELEGRAM_BOT_TOKEN  + TELEGRAM_CHAT_ID → 접수 즉시 텔레그램 알림 (선택, 업체별 sites.telegram_chat_id가 우선)
 //   SHEET_ENDPOINT      구글 Apps Script 주소 → 시트에도 사본 기록 (선택)
 
-const LIMIT = { perIp: 5, windowMin: 10, minFillMs: 2500, maxBody: 8 * 1024 };
-const LANGS = ['ko', 'en', 'zh'];
+import { json, fail, kstToday, sameOrigin, readJson, ipHash } from '../../server/http.js';
 
-const json = (status, body) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
-  });
-const fail = (status, error) => json(status, { ok: false, error });
+const LIMIT = { perIp: 5, windowMin: 10, minFillMs: 2500 };
+const LANGS = ['ko', 'en', 'zh'];
 
 // 문자열 정리: 제어 문자·줄바꿈 정리, 길이 제한
 const str = (v, max, { multiline = false } = {}) => {
@@ -26,12 +21,6 @@ const str = (v, max, { multiline = false } = {}) => {
 const int = v => (Number.isInteger(Number(v)) && String(v).trim() !== '' ? Number(v) : NaN);
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s + 'T00:00:00Z'));
 const dayDiff = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
-const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-
-async function sha256(text) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
-}
 
 // 입력 검증 → { data } 또는 { error }
 export function validate(p, today = kstToday()) {
@@ -69,7 +58,7 @@ export function validate(p, today = kstToday()) {
   return { data: d };
 }
 
-async function notifyTelegram(env, d, id) {
+async function notifyTelegram(env, chatId, d, id) {
   const text = [
     `🛎 새 예약 문의 #${id} · ${d.site_name}`,
     `${d.checkin} → ${d.checkout} (${d.nights}박)`,
@@ -81,7 +70,7 @@ async function notifyTelegram(env, d, id) {
   await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, disable_web_page_preview: true }),
+    body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
   });
 }
 
@@ -96,18 +85,9 @@ async function mirrorSheet(env, d) {
 
 export async function onRequestPost({ request, env, waitUntil }) {
   if (!env.DB) return fail(503, 'not_configured');
-
-  // 같은 사이트에서 온 요청만 받는다 (다른 도메인은 ALLOWED_ORIGINS에 적은 곳만)
-  const origin = request.headers.get('origin');
-  const self = new URL(request.url).origin;
-  const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
-  if (origin && origin !== self && !allowed.includes(origin)) return fail(403, 'origin');
-
-  if (!(request.headers.get('content-type') || '').includes('application/json')) return fail(415, 'content_type');
-  const raw = await request.text();
-  if (raw.length > LIMIT.maxBody) return fail(413, 'too_large');
-  let p;
-  try { p = JSON.parse(raw); } catch { return fail(400, 'bad_json'); }
+  if (!sameOrigin(request, env)) return fail(403, 'origin');
+  const { body: p, error: bad } = await readJson(request);
+  if (bad) return fail(...bad);
 
   // 봇 걸러내기: 숨은 입력칸이 채워졌거나, 창을 연 지 너무 빨리 제출하면 접수한 척만 한다
   if (p && (p.website || (Number(p.elapsed) >= 0 && Number(p.elapsed) < LIMIT.minFillMs)))
@@ -116,9 +96,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const { data: d, error } = validate(p);
   if (error) return fail(422, error);
 
-  // 같은 IP에서 10분에 5건까지 (IP는 날짜와 섞어 해시로만 보관)
-  const ip = request.headers.get('cf-connecting-ip') || '';
-  d.ip_hash = ip ? await sha256(`${env.IP_SALT || 'stay'}|${kstToday()}|${ip}`) : null;
+  const site = await env.DB.prepare('SELECT id, telegram_chat_id FROM sites WHERE id = ?1').bind(d.site_id).first();
+  if (!site) return fail(422, 'site');
+
+  // 같은 IP에서 10분에 5건까지
+  d.ip_hash = await ipHash(request, env);
   if (d.ip_hash) {
     const row = await env.DB.prepare(
       `SELECT COUNT(*) AS n FROM inquiries WHERE ip_hash = ?1 AND created_at >= strftime('%Y-%m-%dT%H:%M:%SZ', 'now', ?2)`
@@ -135,7 +117,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   // 알림·시트 사본은 응답을 늦추지 않도록 뒤에서 처리 (실패해도 접수는 유지)
   const after = [];
-  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) after.push(notifyTelegram(env, d, id));
+  const chatId = site.telegram_chat_id || env.TELEGRAM_CHAT_ID;
+  if (env.TELEGRAM_BOT_TOKEN && chatId) after.push(notifyTelegram(env, chatId, d, id));
   if (env.SHEET_ENDPOINT) after.push(mirrorSheet(env, d));
   if (after.length) waitUntil(Promise.allSettled(after));
 

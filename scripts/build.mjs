@@ -67,10 +67,25 @@ for (const id of ids) {
   writeFileSync(join(out, 'index.html'), html);
   const imgs = imagePaths(site);
   for (const img of imgs) copyFileSync(join(SITES, id, img), join(out, img));
+  const api = !!(site.booking && site.booking.api);
+  if (api) {
+    // 관리자 대시보드: 같은 도메인의 /admin (API와 같은 출처라 쿠키·CORS 문제가 없다)
+    mkdirSync(join(out, 'admin'), { recursive: true });
+    copyFileSync(join(ROOT, 'admin', 'index.html'), join(out, 'admin', 'index.html'));
+    writeFileSync(join(out, '_headers'), [
+      '/admin/*',
+      '  X-Frame-Options: DENY',
+      '  X-Content-Type-Options: nosniff',
+      '  Referrer-Policy: same-origin',
+      '  X-Robots-Tag: noindex, nofollow',
+      "  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+      '',
+    ].join('\n'));
+  }
   if (index) {
-    writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${seo.url}sitemap.xml\n`);
+    writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\n${api ? 'Disallow: /admin/\nDisallow: /api/\n' : ''}\nSitemap: ${seo.url}sitemap.xml\n`);
     writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${esc(seo.url)}</loc><lastmod>${today}</lastmod></url>\n</urlset>\n`);
   }
-  console.log(`✓ ${id.padEnd(10)} 이미지 ${String(imgs.length).padStart(2)}장 · ${index ? '검색 노출' : 'noindex'}${cfgGa(site) ? ' · GA4' : ''} · ${Date.now() - t0}ms`);
+  console.log(`✓ ${id.padEnd(10)} 이미지 ${String(imgs.length).padStart(2)}장 · ${index ? '검색 노출' : 'noindex'}${cfgGa(site) ? ' · GA4' : ''}${api ? ' · 문의 API·대시보드' : ''} · ${Date.now() - t0}ms`);
 }
 if (failed) { console.error(`\n${failed}개 업체 빌드 실패`); process.exit(1); }

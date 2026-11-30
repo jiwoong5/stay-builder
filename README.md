@@ -82,7 +82,7 @@ npm run build                                           # 전체 업체 빌드
                                               └─ (선택) 텔레그램 알림 · 구글 시트 사본
 ```
 
-- **스키마**: `migrations/0001_inquiries.sql`. 상태(`new` → `contacted` → `confirmed` / `cancelled`), 예약 내용, 연락처, 첫 유입 경로(UTM·리퍼러·랜딩 주소)
+- **스키마**: `migrations/` (0001 문의, 0002 업체·관리자·이벤트). 상태(`new` → `contacted` → `confirmed` / `cancelled`), 예약 내용, 연락처, 첫 유입 경로(UTM·리퍼러·랜딩 주소)
 - **검증**: 날짜(오늘~400일, 1~30박), 인원, 전화번호 형식, 길이 제한, JSON만 받음, 같은 출처만 허용
 - **도배·봇 방지**: 숨은 입력칸(허니팟), 창을 연 뒤 2.5초 안에 제출하면 무시, 같은 IP 10분에 5건. IP는 저장하지 않고 `날짜 + 비밀 값`과 섞은 해시만 남김
 - **첫 유입**: 처음 들어올 때의 `utm_*`, 리퍼러, 랜딩 주소를 브라우저에 30일 보관했다가 문의와 함께 전송
@@ -98,3 +98,27 @@ Cloudflare 설정 (Pages 프로젝트 → 설정)
 | `SHEET_ENDPOINT` | 텍스트 | 구글 시트 사본 (선택) |
 
 로컬 테스트: `wrangler d1 migrations apply <db> --local` 후 `wrangler pages dev dist/demo`.
+
+## 관리자 대시보드 (`/admin`)와 전환 추적
+
+`booking.api`가 있는 업체는 빌드할 때 `admin/index.html`이 `/admin`에 함께 배포됩니다. API와 출처가 같아 쿠키·CORS 설정이 필요 없습니다.
+
+- **개요**: 방문 · 예약 창 열림 · 문의 · 확정 숫자 카드, 전환 퍼널, 채널별 성과(방문·문의·전환율·확정), 일별 방문/문의 그래프 (7·30·90일)
+- **문의**: 상태별 필터, 이름·전화번호 검색, 상세(전화·문자 바로 걸기), 상태 변경, 메모, 처리 기록 타임라인
+- **권한**: `admins.site_id`가 비어 있으면 전체 운영자, 값이 있으면 그 업체 사장님 (다른 업체 문의는 목록·상세·통계 모두에서 보이지 않음)
+- **보안**: PBKDF2(10만 회) 비밀번호 해시, 무작위 세션 토큰은 `HttpOnly; Secure; SameSite=Strict` 쿠키로만 두고 DB에는 해시만 저장, 상태 변경 요청은 같은 출처만, 로그인 실패 15분 10회 제한, `/admin`에 CSP·프레임 금지 헤더, 검색 제외
+
+전환 퍼널은 GA4와 별도로 자체 DB에도 쌓습니다. 사이트가 세션마다 한 번씩 `page_view`, `booking_open`을 `/api/event`로 보내고(sendBeacon), 문의 제출은 `inquiries`에 기록되므로 채널별 "방문 → 문의" 전환율을 SQL 한 번으로 계산합니다. 이벤트에는 개인정보가 없습니다.
+
+```mermaid
+erDiagram
+  sites ||--o{ inquiries : "문의"
+  sites ||--o{ events : "방문·예약 창"
+  sites ||--o{ admins : "사장님 계정"
+  inquiries ||--o{ inquiry_logs : "상태 변경·메모"
+  admins ||--o{ inquiry_logs : "작성"
+  admins ||--o{ sessions : "로그인"
+```
+
+관리자 계정 추가: `npm run admin-sql -- <email> "<이름>" [siteId]`가 출력한 SQL을 D1 콘솔에서 실행 (비밀번호는 로컬에서 해시로 바꿔 SQL에는 해시만 들어감).
+스키마 변경 이력: `migrations/0001_inquiries.sql` → `0002_admin.sql` (업체 테이블 추가, 문의에 외래키를 걸기 위해 테이블 재구성).

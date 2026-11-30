@@ -212,6 +212,17 @@ footer a:hover{color:#fff}
       return ft;
     } catch (e) { return {}; }
   })();
+  // 전환 퍼널(방문 → 예약 창 → 문의)을 자체 DB에도 기록: 세션마다 종류별 한 번
+  const evUrl = BASE.booking && BASE.booking.api ? BASE.booking.api.replace(/[^/]*$/, 'event') : '';
+  const sendEvent = type => {
+    if (!evUrl) return;
+    try {
+      const k = 'stay_ev_' + type; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1');
+      const body = JSON.stringify({type, siteId: BASE.booking.siteId, source: {utm_source: firstTouch.utm_source, utm_medium: firstTouch.utm_medium, utm_campaign: firstTouch.utm_campaign, referrer: firstTouch.referrer}});
+      if (!(navigator.sendBeacon && navigator.sendBeacon(evUrl, body))) fetch(evUrl, {method:'POST', body, keepalive:true}).catch(() => {});
+    } catch (e) {}
+  };
+  sendEvent('page_view');
   const UI = {
     ko: {name:'한국어', short:'KO', menu:'메뉴', close:'메뉴 닫기', nav:['소개','시설','이용 안내','배치도','사진','자주 묻는 질문','오시는 길'], call:'전화 예약', info:'이용 안내', infoLead:'예약 문의', fac:'시설', ask:'자리 문의하기', galLead:'손님들이 남긴 순간들', faq:'자주 묻는 질문', loc:'오시는 길', addr:'주소', book:'예약', contact:'문의', mapLink:'네이버 지도에서 보기', guide:'안내', bookContact:'예약 · 문의', draft:'영업용 시안 페이지', tel:'전화', mail:'이메일', online:'온라인', view:'전경', photo:'사진', bk:{title:'예약 문의',s1:'날짜 · 인원',s2:'예약자 정보',dates:'숙박 날짜',ci:'체크인',co:'체크아웃',nights:'숙박 일수',nfmt:'{n}박',guests:'객실 / 인원',room:'객실',any:'상관없음',ad:'성인',ch:'어린이',chNote:'만 12세 이하',next:'다음',back:'이전',name:'이름',phone:'연락처',note:'요청 사항',notePh:'도착 예정 시간, 바비큐 이용 등',send:'예약 문의 보내기',pickIn:'체크인 날짜를 고르세요',pickOut:'체크아웃 날짜를 고르세요',need:'이름과 연락처를 적어 주세요',fail:'접수하지 못했습니다. 잠시 후 다시 시도하거나 전화로 문의해 주세요.',slow:'문의가 너무 자주 들어왔습니다. 몇 분 뒤에 다시 시도해 주세요.',badDates:'날짜를 다시 확인해 주세요.',privacy:'예약 문의에 답하기 위해 이름과 연락처를 받습니다.',doneT:'예약 문의가 접수되었습니다',doneP:'확인 후 남겨 주신 연락처로 연락드리겠습니다. 결제는 예약이 확정되면 안내해 드립니다.',ok:'확인',wd:['일','월','화','수','목','금','토'],mfmt:'{y}년 {m}월',dfmt:'{y}년 {m}월 {d}일 ({w})',sfmt:'{m}월 {d}일 ({w})',prev:'이전 달',nextM:'다음 달'}},
     en: {name:'English', short:'EN', menu:'Menu', close:'Close menu', nav:['About','Facilities','Info & Rates','Site Map','Photos','FAQ','Getting Here'], call:'Call to book', info:'Info & Rates', infoLead:'Bookings', fac:'Facilities', ask:'Ask about a site', galLead:'Moments shared by our guests', faq:'FAQ', loc:'Getting Here', addr:'Address', book:'Booking', contact:'Contact', mapLink:'Open in Naver Map', guide:'Guide', bookContact:'Booking · Contact', draft:'Sales draft page', tel:'Phone', mail:'Email', online:'Online', view:'view', photo:'photo', bk:{title:'Booking request',s1:'Dates · Guests',s2:'Your details',dates:'Stay dates',ci:'Check-in',co:'Check-out',nights:'Nights',nfmt:'{n} night(s)',guests:'Room / Guests',room:'Room',any:'No preference',ad:'Adults',ch:'Children',chNote:'Age 12 and under',next:'Next',back:'Back',name:'Name',phone:'Phone',note:'Requests',notePh:'Arrival time, barbecue, etc.',send:'Send request',pickIn:'Choose a check-in date',pickOut:'Choose a check-out date',need:'Please enter your name and phone number',fail:'We could not send your request. Please try again shortly or call us.',slow:'Too many requests. Please try again in a few minutes.',badDates:'Please check your dates.',privacy:'We collect your name and phone number only to answer this request.',doneT:'Your request has been received',doneP:'We will contact you at the number you left. Payment details follow once the booking is confirmed.',ok:'OK',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mfmt:'{M} {y}',dfmt:'{w}, {M} {d}, {y}',sfmt:'{w}, {Mo} {d}',prev:'Previous month',nextM:'Next month'}},
@@ -457,7 +468,7 @@ footer a:hover{color:#fff}
   const bkValid = () => BK.name.trim() && BK.phone.replace(/\D/g,'').length >= 8;
   // 전환 추적: 예약 문의 접수 → GA4 generate_lead (gtag가 있을 때만)
   const bkTrack = () => { try { window.gtag && gtag('event', 'generate_lead', {currency: 'KRW', value: 0, lead_source: 'booking_form', site_id: BASE.name, nights: nights(), adults: BK.ad, children: BK.ch, room: BK.room || 'any', language: lang}); } catch (e) {} };
-  const bkOpenTrack = () => { try { window.gtag && gtag('event', 'booking_open', {site_id: BASE.name, language: lang}); } catch (e) {} };
+  const bkOpenTrack = () => { try { window.gtag && gtag('event', 'booking_open', {site_id: BASE.name, language: lang}); } catch (e) {} sendEvent('booking_open'); };
   const bkDone = () => { BK.sending = false; BK.step = 3; BK.openedAt = 0; bkTrack(); renderBk(); bkRoot.querySelector('.go')?.focus(); };
   const bkFail = msg => { BK.sending = false; renderBk(); const er = document.getElementById('bkErr'); if (er) er.textContent = msg; };
   const sendBk = () => {
