@@ -3,6 +3,8 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, SITES, siteIds, loadSite, imagePaths, validate } from './lib.mjs';
+import sharp from 'sharp';
+import { JSDOM } from 'jsdom';
 
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : siteIds();
 const template = readFileSync(join(ROOT, 'template', 'index.html'), 'utf8');
@@ -21,7 +23,7 @@ const seoOf = site => {
   const seo = site.seo || {};
   const url = seo.url ? seo.url.replace(/\/?$/, '/') : '';
   const desc = seo.description || [site.hero && site.hero.title, site.hero && site.hero.sub].filter(Boolean).join(' · ');
-  return { url, desc, title: seo.title || site.name, google: seo.googleVerification || '', naver: seo.naverVerification || '' };
+  return { url, desc, title: seo.title || site.name, google: seo.googleVerification || '', naver: seo.naverVerification || '', ld: seo.ld };
 };
 const seoHead = (site, s) => [
   `<meta name="description" content="${esc(s.desc)}">`,
@@ -32,11 +34,94 @@ const seoHead = (site, s) => [
   `<meta property="og:description" content="${esc(s.desc)}">`,
   s.url && `<meta property="og:url" content="${esc(s.url)}">`,
   s.url && site.hero && site.hero.img && `<meta property="og:image" content="${esc(s.url + site.hero.img)}">`,
+  s.heroMeta && `<meta property="og:image:width" content="${s.heroMeta.width}">`,
+  s.heroMeta && `<meta property="og:image:height" content="${s.heroMeta.height}">`,
+  site.hero && site.hero.title && `<meta property="og:image:alt" content="${esc(site.name + ' · ' + site.hero.title)}">`,
   `<meta property="og:locale" content="ko_KR">`,
+  ...(site.languages || []).filter(l => l !== 'ko').map(l => ({ en: 'en_US', zh: 'zh_CN' }[l])).filter(Boolean).map(l => `<meta property="og:locale:alternate" content="${l}">`),
+  `<meta name="twitter:card" content="summary_large_image">`,
+  `<meta name="twitter:title" content="${esc(s.title)}">`,
+  `<meta name="twitter:description" content="${esc(s.desc)}">`,
+  s.url && site.hero && site.hero.img && `<meta name="twitter:image" content="${esc(s.url + site.hero.img)}">`,
   s.google && `<meta name="google-site-verification" content="${esc(s.google)}">`,
   s.naver && `<meta name="naver-site-verification" content="${esc(s.naver)}">`,
 ].filter(Boolean).join('\n');
 const today = new Date().toISOString().slice(0, 10);
+
+// ── 이미지: 원본(JPG)은 그대로 두고 WebP를 너비별로 만든다 → 템플릿이 srcset으로 고른다 ──
+const WIDTHS = [800, 1600];
+async function makeVariants(id, img, out) {
+  const src = join(SITES, id, img);
+  const meta = await sharp(src).metadata();
+  const base = img.replace(/\.(jpe?g|png)$/i, '');
+  if (base === img) return { meta };
+  const set = [];
+  for (const w of WIDTHS.filter((w, i) => w <= meta.width || i === 0)) {
+    const width = Math.min(w, meta.width), file = `${base}-${width}.webp`;
+    await sharp(src).resize({ width, withoutEnlargement: true }).webp({ quality: 72 }).toFile(join(out, file));
+    set.push(`${file} ${width}w`);
+  }
+  return { meta, srcset: [...new Set(set)].join(', ') };
+}
+
+// ── 구조화 데이터 (schema.org JSON-LD): 설정에 있는 사실만 옮긴다 ──
+const won = s => { const m = String(s || '').replace(/,/g, '').match(/(\d{4,})/); return m ? Number(m[1]) : null; };
+function jsonLd(site, seo, url) {
+  const ld = seo.ld || {};
+  const abs = p => (p && url ? url + p.replace(/^\//, '') : undefined);
+  const prices = (site.rooms || []).map(r => won(r.price)).filter(Boolean);
+  const tel = ld.telephone || (site.booking && site.booking.telText && !/0000-0000/.test(site.booking.telText) ? site.booking.telText : undefined);
+  const lodging = {
+    '@context': 'https://schema.org',
+    '@type': ld.type || 'LodgingBusiness',
+    name: site.name,
+    description: seo.desc,
+    url,
+    image: [site.hero && site.hero.img, site.story && site.story.img, ...((site.rooms || []).map(r => r.img))].filter(Boolean).slice(0, 6).map(abs),
+    telephone: tel,
+    address: ld.address ? { '@type': 'PostalAddress', addressCountry: 'KR', ...ld.address } : undefined,
+    geo: ld.geo ? { '@type': 'GeoCoordinates', ...ld.geo } : undefined,
+    checkinTime: ld.checkinTime,
+    checkoutTime: ld.checkoutTime,
+    priceRange: prices.length ? `₩${Math.min(...prices).toLocaleString('en-US')}~₩${Math.max(...prices).toLocaleString('en-US')}` : undefined,
+    currenciesAccepted: 'KRW',
+    availableLanguage: (site.languages || ['ko']).map(l => ({ ko: 'Korean', en: 'English', zh: 'Chinese' }[l] || l)),
+    amenityFeature: (site.facilities || []).map(name => ({ '@type': 'LocationFeatureSpecification', name, value: true })),
+    numberOfRooms: (site.rooms || []).length || undefined,
+    containsPlace: (site.rooms || []).map(r => {
+      const max = (String(r.meta || '').match(/최대\s*(\d+)/) || [])[1];
+      return { '@type': 'HotelRoom', name: r.name, description: r.text, image: abs(r.img),
+        occupancy: max ? { '@type': 'QuantitativeValue', maxValue: Number(max) } : undefined };
+    }),
+    makesOffer: (site.rooms || []).filter(r => won(r.price)).map(r => ({
+      '@type': 'Offer', name: r.name, priceCurrency: 'KRW', price: won(r.price),
+      priceSpecification: { '@type': 'UnitPriceSpecification', price: won(r.price), priceCurrency: 'KRW', unitText: 'NIGHT' },
+      itemOffered: { '@type': 'HotelRoom', name: r.name },
+    })),
+  };
+  const out = [lodging];
+  if ((site.faq || []).length) out.push({ '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: site.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+  // undefined 값은 JSON.stringify가 빼 준다
+  return out.map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
+}
+
+// ── 프리렌더: jsdom에서 템플릿 스크립트를 실행해 #app 본문을 HTML에 미리 넣는다 ──
+// (네이버처럼 자바스크립트를 잘 실행하지 않는 검색 로봇도 본문을 읽고, 첫 화면이 빨리 뜬다)
+function prerender(html, url) {
+  const dom = new JSDOM(html, {
+    url: url || 'https://example.com/', runScripts: 'dangerously', pretendToBeVisual: true,
+    beforeParse(w) {
+      w.__PRERENDER = true;
+      w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {} });
+      w.scrollTo = () => {};
+    },
+  });
+  const app = dom.window.document.getElementById('app').innerHTML;
+  dom.window.close();
+  if (!app.trim()) throw new Error('프리렌더 결과가 비어 있습니다');
+  return html.replace('<div id="app"></div>', `<div id="app">${app}</div>`);
+}
 
 let failed = 0;
 for (const id of ids) {
@@ -51,22 +136,36 @@ for (const id of ids) {
     continue;
   }
   if (site.booking && site.booking.api) site.booking.siteId = id; // 문의 API가 업체를 구분하는 값
-  const ga = cfgGa(site);
-  const head = [
-    index ? seoHead(site, seo) : '<meta name="robots" content="noindex,nofollow">',
-    ga ? gaSnippet(ga) : '',
-  ].filter(Boolean).join('\n');
-  const html = template
-    .replace('{{HEAD}}', head)
-    .replace('{{TITLE}}', esc(index ? seo.title : site.name))
-    .replace('{{SITE_JSON}}', JSON.stringify(site, null, 1).replace(/</g, '\\u003c'));
 
   const out = join(ROOT, 'dist', id);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, 'img'), { recursive: true });
-  writeFileSync(join(out, 'index.html'), html);
   const imgs = imagePaths(site);
-  for (const img of imgs) copyFileSync(join(SITES, id, img), join(out, img));
+  site.imgSet = {};
+  let heroMeta = null;
+  for (const img of imgs) {
+    copyFileSync(join(SITES, id, img), join(out, img));
+    const v = await makeVariants(id, img, out);
+    if (v.srcset) site.imgSet[img] = v.srcset;
+    if (site.hero && img === site.hero.img) heroMeta = v.meta;
+  }
+  seo.heroMeta = heroMeta;
+
+  const ga = cfgGa(site);
+  const heroSet = site.hero && site.imgSet[site.hero.img];
+  const head = [
+    index ? seoHead(site, seo) : '<meta name="robots" content="noindex,nofollow">',
+    // 가장 큰 첫 화면 이미지(LCP)를 HTML을 읽자마자 받기 시작
+    site.hero && `<link rel="preload" as="image" href="${esc(site.hero.img)}"${heroSet ? ` imagesrcset="${esc(heroSet)}" imagesizes="100vw"` : ''} fetchpriority="high">`,
+    index ? jsonLd(site, seo, seo.url) : '',
+    ga ? gaSnippet(ga) : '',
+  ].filter(Boolean).join('\n');
+  let html = template
+    .replace('{{HEAD}}', head)
+    .replace('{{TITLE}}', esc(index ? seo.title : site.name))
+    .replace('{{SITE_JSON}}', JSON.stringify(site, null, 1).replace(/</g, '\\u003c'));
+  html = prerender(html, seo.url);
+  writeFileSync(join(out, 'index.html'), html);
   const api = !!(site.booking && site.booking.api);
   if (api) {
     // 관리자 대시보드: 같은 도메인의 /admin (API와 같은 출처라 쿠키·CORS 문제가 없다)
