@@ -253,6 +253,25 @@ footer a:hover{color:#fff}
   const chk = t => t ? `<span class="chk">${e(t)}</span>` : '';
   if (BASE.accent) document.documentElement.style.setProperty('--acc', BASE.accent);
 
+  // 화면 갱신: #app을 통째로 갈아끼우지 않고 달라진 글자·속성만 고친다.
+  // 미리 그려 둔(프리렌더) 사진 요소가 그대로 남아 첫 화면(LCP)이 다시 그려지지 않고, 언어를 바꿀 때도 깜빡이지 않는다.
+  const morph = (a, b) => {
+    if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.replaceWith(b); return; }
+    if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    for (const {name} of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
+    for (const {name, value} of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+    const ac = [...a.childNodes], bc = [...b.childNodes];
+    bc.forEach((n, i) => i < ac.length ? morph(ac[i], n) : a.appendChild(n));
+    for (let i = bc.length; i < ac.length; i++) ac[i].remove();
+  };
+  const patchApp = html => {
+    const app = document.getElementById('app');
+    if (!app.firstChild) { app.innerHTML = html; return; }
+    const t = document.createElement('template'); t.innerHTML = html;
+    const next = document.createElement('div'); next.appendChild(t.content);
+    morph(app, Object.assign(next, {id: 'app'})) ;
+  };
+
   const render = () => {
     const D = lang === 'ko' ? BASE : merge(BASE, (BASE.i18n || {})[lang] || {});
     const T = merge(UI[lang], D.ui || {});
@@ -274,7 +293,7 @@ footer a:hover{color:#fff}
     const globe = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c2 2.2 2 10.8 0 13M8 1.5c-2 2.2-2 10.8 0 13"/></svg>';
     const langBtns = langs.length > 1 ? `<div class="lang" id="lang"><button id="lb" aria-haspopup="true" aria-expanded="false" aria-label="Language: ${UI[lang].name}">${globe}<span class="cur">${UI[lang].name}</span><i class="car"></i></button><ul role="menu">${langs.map(l => `<li><button role="menuitem" data-lang="${l}" lang="${HTML_LANG[l]}" aria-current="${l===lang}">${UI[l].name}</button></li>`).join('')}</ul></div>` : '';
 
-    document.getElementById('app').innerHTML = `
+    patchApp(`
     ${D.sampleNote ? `<div class="sample">${e(D.sampleNote)}</div>` : ''}
     <header class="bar">
       <button id="mb" aria-expanded="false" aria-controls="nav" aria-label="${e(T.menu)}"><i><b></b><b></b><b></b></i><span class="menu-t">${e(T.menu)}</span></button>
@@ -364,24 +383,24 @@ footer a:hover{color:#fff}
         <div><h2>${e(T.bookContact)}</h2><a href="${telHref}">${e(D.booking.telText)}</a>${D.booking.hours?`<span>${e(D.booking.hours)}</span>`:''}${(D.links||[]).map(([t,u])=>`<a href="${e(u)}">${e(t)}</a>`).join('')}</div>
       </div>
       <div class="legal"><span>© ${new Date().getFullYear()} ${e(D.name)}</span><span>${e(T.draft)}</span></div>
-    </div></footer>`;
+    </div></footer>`);
 
     const nav = document.getElementById('nav'), mb = document.getElementById('mb'), shade = document.getElementById('shade');
     const setNav = on => { nav.classList.toggle('on', on); shade.classList.toggle('on', on); mb.setAttribute('aria-expanded', on); document.body.style.overflow = on ? 'hidden' : ''; };
-    mb.addEventListener('click', () => setNav(true));
-    document.getElementById('mx').addEventListener('click', () => setNav(false));
-    shade.addEventListener('click', () => setNav(false));
-    nav.addEventListener('click', ev => { if (ev.target.tagName === 'A') setNav(false); });
+    mb.onclick = () => setNav(true);
+    document.getElementById('mx').onclick = () => setNav(false);
+    shade.onclick = () => setNav(false);
+    nav.onclick = ev => { if (ev.target.tagName === 'A') setNav(false); };
     const lw = document.getElementById('lang'), lb = document.getElementById('lb');
     if (lw) {
       const setLang = on => { lw.classList.toggle('open', on); lb.setAttribute('aria-expanded', on); };
-      lb.addEventListener('click', ev => { ev.stopPropagation(); setLang(!lw.classList.contains('open')); });
-      lw.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+      lb.onclick = ev => { ev.stopPropagation(); setLang(!lw.classList.contains('open')); };
+      lw.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
         lang = b.dataset.lang;
         try { localStorage.setItem('stay-lang', lang); } catch (e) {}
         const y = window.scrollY; render(); window.scrollTo(0, y); if (document.getElementById('bkm')?.classList.contains('on')) renderBk();
         document.getElementById('lb')?.focus();
-      }));
+      });
     }
   };
   document.addEventListener('click', ev => { const w = document.getElementById('lang'); if (w && !w.contains(ev.target)) { w.classList.remove('open'); document.getElementById('lb')?.setAttribute('aria-expanded', false); } });
